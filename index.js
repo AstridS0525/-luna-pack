@@ -381,16 +381,28 @@ aside,footer{flex:none}aside{max-height:45%;overflow:auto}footer{position:static
 @media(max-height:570px){.tools{max-height:58px}.reader .readerBody>img{max-height:14dvh}.readpane pre{max-height:36dvh}}
 `;
 function el(tag,t=''){const x=document.createElement(tag);x.textContent=t;return x}
-function openPack(source){
+function openPack(){
  const host=el('div');document.body.append(host);const root=host.attachShadow({mode:'open'});
- root.innerHTML=`<style>${css}</style><dialog><article>
- <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="12" width="34" height="23" rx="5"/><path d="M14 12V8q0-3 3-3h6q3 0 3 3v4M10 12v23M30 12v23M16 23h8"/></svg><div><h1>月台 · ${offline?"筛选备份":"酒馆备份"}</h1><small>LUNA PACK　/　1.5</small></div></div><button id="extras">${offline?'换备份':'浏览器存档'}</button><button id="rescan">重新扫描</button><button id="close">关闭</button></header>
- <div class="tools"><button id="jumpPeople">我的人设</button><button id="jumpScripts">酒馆助手脚本</button><button data-p="daily">日常备份</button><button data-p="history">带历史搬家</button><button data-p="cards">角色与聊天</button><button data-p="person">仅个人资料</button><button data-p="theme">主题与背景</button><button data-p="plugins">插件与存档</button><button data-p="none">清空自选</button><label><input id="auto" type="checkbox" checked>联选聊天和配置</label></div>
+ root.innerHTML=`<style>${css}
+article.waiting>:not(header):not(#notice){display:none!important}
+#notice{margin:auto;width:min(510px,100%);padding:24px;overflow:auto;line-height:1.7}
+#notice div{font-size:18px;font-weight:650}#notice p{margin:12px 0}
+#notice button{margin:8px 6px 0 0}#notice[hidden],#help[hidden]{display:none!important}
+</style><dialog><article>
+ <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="12" width="34" height="23" rx="5"/><path d="M14 12V8q0-3 3-3h6q3 0 3 3v4M10 12v23M30 12v23M16 23h8"/></svg><div><h1>月台 · ${offline?"筛选备份":"备份当前酒馆"}</h1><small>LUNA PACK　/　1.6</small></div></div><button id="extras">${offline?'换备份':'浏览器存档'}</button><button id="rescan">重新扫描</button><button id="close">关闭</button></header>
+ <div id="notice" hidden><div role="status" id="reason"></div><p id="hint"></p><div id="help" hidden style="font-size:14px;font-weight:400">
+<p><b>安卓或电脑 · SillyTavern</b><br>检查当前端口对应的酒馆目录里是否有 plugins/luna-pack.mjs，确认 config.yaml 已开启 enableServerPlugins，并重启这套酒馆。8000 和 8001 可能使用不同目录。</p>
+<p><b>TauriTavern 或没有后台权限</b><br>先用酒馆自己的数据迁移功能导出 ZIP，再到「跨酒馆搬家」筛选。只整理一份备份时，可取消「保留目标酒馆已有资料」。</p>
+<button id="retry" class="go">重新连接</button><button id="move">跨酒馆搬家</button></div></div>
+<div class="tools"><button id="jumpPeople">我的人设</button><button id="jumpScripts">酒馆助手脚本</button><button data-p="daily">日常备份</button><button data-p="history">带历史搬家</button><button data-p="cards">角色与聊天</button><button data-p="person">仅个人资料</button><button data-p="theme">主题与背景</button><button data-p="plugins">插件与存档</button><button data-p="none">清空自选</button><label><input id="auto" type="checkbox" checked>联选聊天和配置</label></div>
  <div class="tabs"><input type="search" placeholder="搜角色、插件、预设或路径" aria-label="搜索全部资料"><button data-tab="all">全部资料</button><button data-tab="yes">已选</button><button data-tab="no">未选</button><button data-tab="why">跳过原因</button></div>
  <main><nav></nav><section><aside><select class="mobile" aria-label="选择分类"></select><div class="info"><h2></h2><div id="actions"><button id="add">全选本组</button> <button id="remove">取消本组</button></div></div><p></p></aside><div class="list"></div></section></main>
  <footer><div><strong></strong><output aria-live="polite"></output></div><button class="go">导出 ZIP</button></footer></article></dialog>`;
- const $=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)],d=$('dialog'),q=$('[type=search]'),list=$('.list'),go=$('.go'),msg=$('output'),menu=$('select');
- d.onclose=()=>host.remove();$('#extras').onclick=()=>{if(offline)d.close();else snapshots(root)};$('#close').onclick=()=>d.close();d.showModal();
+ const $=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)],d=$('dialog'),q=$('[type=search]'),list=$('.list'),go=$('footer .go'),msg=$('output'),menu=$('select');
+ let pending;
+ d.onclose=()=>{pending?.abort();host.remove()};
+ $('#retry').onclick=()=>refresh();
+ $('#move').onclick=()=>{d.close();openTransfer()};$('#extras').onclick=()=>{if(offline)d.close();else snapshots(root)};$('#close').onclick=()=>d.close();d.showModal();
  const faces=portraits(d);
  let items=[],skipped=[],sel=new Set(),tab='all',group='',busy=false,mode='',limit=100,rows=[],index=new Map();
  const title=g=>tips[g]?.[0]||g,part=a=>a.g.startsWith('单选'),whole=a=>a.g==='整份设置（含插件配置）',has=a=>sel.has(a.id);
@@ -459,7 +471,7 @@ function openPack(source){
   go.disabled=busy||!chosen.length;$('#rescan').disabled=busy;
   $('#actions').hidden=!rows.length;
   $('h2').textContent=group?title(group)+' · '+size(rows.reduce((n,a)=>n+a.size+(a.avatar?.size||0),0)):tab==='why'?'备份范围与跳过原因':busy?'正在扫描…':'没有符合条件的资料';
-  $('p').textContent=group?(tips[group]?.[1]||'')+(term?'  批量操作仅影响本组搜索结果。':''):tab==='why'?'保留 data/default-user 原路径。选项数量与实际文件数可能不同。':'';
+  $('aside p').textContent=group?(tips[group]?.[1]||'')+(term?'  批量操作仅影响本组搜索结果。':''):tab==='why'?'保留 data/default-user 原路径。选项数量与实际文件数可能不同。':'';
   if(tab==='why'){
    const note=t=>{const n=el('div',t);n.className='note';list.append(n)};
    note('空目录会写入 ZIP。当前选中 '+chosen.filter(a=>a.g==='空文件夹').length+' 个。');
@@ -501,7 +513,14 @@ function openPack(source){
  q.oninput=()=>{limit=100;group='';if(tab==='why')tab='all';draw()};
  async function refresh(){
   busy=true;items=[];skipped=[];sel.clear();index.clear();msg.textContent='正在清点文件，请稍等…';draw();
-  try{const r=source??await post('list');source=null;items=r.items;skipped=r.skipped;
+  const controller=new AbortController();pending=controller;
+  const timer=setTimeout(()=>controller.abort(),90000);
+  const panel=$('#notice'),article=$('article');
+  article.classList.add('waiting');panel.hidden=false;$('#help').hidden=true;
+  $('#reason').textContent='正在读取当前酒馆…';
+  const address=location.port?'端口 '+location.port:'当前连接';
+  $('#hint').textContent=address+' · 大型酒馆可能需要一些时间。';
+  try{const r=await currentFiles(controller.signal);if(!d.open)return;items=r.items;skipped=r.skipped;
    const avatars=new Map(items.filter(a=>a.g==='用户头像').map(a=>[a.n,a]));
    for(const a of items)if(a.g===people){
     a.avatar=avatars.get(a.link);if(a.avatar)a.avatar.paired=true
@@ -513,7 +532,12 @@ function openPack(source){
    preset('daily');
    if(offline&&!items.some(whole))msg.textContent='未发现整份设置。请选择所需资料，只有来源包中已有的内容可带走。';
    if(offline&&items.some(a=>a.g==='已拆分设置')&&!items.some(whole)){items.filter(a=>a.g==='已拆分设置').forEach(a=>sel.add(a.id));msg.textContent='已包含原包中的设置片段，请复核后导出。'}
-  }catch(e){msg.textContent=e.name==="AbortError"?"已取消保存":e.message}finally{busy=false;draw()}
+   panel.hidden=true;article.classList.remove('waiting')
+  }catch(e){
+   $('#reason').textContent='暂时无法读取当前酒馆';
+   $('#hint').textContent=address+' · '+(controller.signal.aborted?'读取超过 90 秒，请稍后重试。':e.message);
+   $('#help').hidden=false
+  }finally{clearTimeout(timer);pending=null;busy=false;if(d.open)draw()}
  }
  $('#rescan').onclick=()=>{if(!sel.size||confirm('重新扫描会恢复日常备份选项，继续吗？'))refresh()};
  go.onclick=async()=>{
@@ -532,47 +556,48 @@ function openPack(source){
  refresh()
 }
 const transferURL=new URL('./docs/index.html',import.meta.url).href;
-async function detectServer(){
- const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),4000);
- try{
-  const r=await fetch(api+'status',{method:'POST',headers:getRequestHeaders(),body:'{}',signal:ctrl.signal});
-  if(r.status===403)return 'blocked';
-  if(r.ok&&(await r.json()).id==='luna-pack')return 'ready';
- }catch{}finally{clearTimeout(timer)}
- return 'offline'
+async function currentFiles(signal){
+ let r;
+ try{r=await fetch(api+'list',{method:'POST',headers:getRequestHeaders(),body:'{}',signal})}
+ catch(e){if(signal.aborted)throw e;throw Error('无法连接当前酒馆，请确认酒馆仍在运行。')}
+ if(r.status===404||r.status===405)throw Error('当前酒馆没有提供月台备份接口（'+r.status+'）。只用 Git 安装前端不会安装这项服务。');
+ if(r.status===401||r.status===403)throw Error('酒馆拒绝访问（'+r.status+'）。请在运行酒馆的设备上用本机地址登录默认管理员，刷新后重试。');
+ if(!r.ok)throw Error('读取清单失败（'+r.status+'），请检查当前酒馆的服务端日志。');
+ const data=await r.json().catch(()=>null);
+ if(!Array.isArray(data?.items)||!Array.isArray(data?.skipped))throw Error('未收到月台清单。请确认当前酒馆支持月台服务，且登录仍然有效。');
+ return data
 }
-function launch(){
+function openTransfer(){
  const host=el('div'),root=host.attachShadow({mode:'open'});
  document.body.append(host);
  root.innerHTML=`<style>
  dialog{margin:auto;width:min(1040px,97vw);height:94vh;height:94dvh;padding:0;border:0;border-radius:18px;background:#edf1eb;color:#193e35;overflow:hidden;font:14px/1.5 system-ui,sans-serif}
  dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#10241fcc}
- nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 14px;background:#fffdf7}
- span{flex:1 1 175px}button,a{font:inherit;cursor:pointer;padding:8px 12px;border-radius:9px;color:inherit;border:1px solid #b6cfc2;background:white;text-decoration:none}
- button:first-of-type{color:white;background:#22574a}button:disabled{opacity:.55}iframe{width:100%;border:0;flex:1;min-height:0}
- @media(max-width:600px){nav{gap:5px;padding:7px;font-size:12px}span{flex-basis:100%}button,a{padding:7px 9px}}
- </style><dialog aria-label="月台"><nav><span role="status">正在检查本机服务…</span><button disabled>备份当前酒馆</button><a target="_blank" rel="noopener noreferrer">独立打开</a><button>关闭</button></nav><iframe title="月台 · 离线迁移"></iframe></dialog>`;
- const d=root.querySelector('dialog'),info=root.querySelector('span'),[backup,close]=root.querySelectorAll('button');
+ nav{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#fffdf7}
+ b{flex:1}button,a{font:inherit;cursor:pointer;padding:7px 10px;border-radius:9px;color:inherit;border:1px solid #b6cfc2;background:white;text-decoration:none}
+ iframe{width:100%;border:0;flex:1;min-height:0}
+ </style><dialog aria-label="跨酒馆搬家"><nav><b>跨酒馆搬家</b><a target="_blank" rel="noopener noreferrer">独立打开</a><button>关闭</button></nav><iframe title="月台 · 离线迁移"></iframe></dialog>`;
+ const d=root.querySelector('dialog');
  root.querySelector('a').href=transferURL;root.querySelector('iframe').src=transferURL;
- close.onclick=()=>d.close();d.onclose=()=>host.remove();d.showModal();
- detectServer().then(mode=>{
-  const ready=mode==='ready',blocked=mode==='blocked';
-  info.textContent=ready?'本机服务已连接 · 下方可直接筛选 ZIP':blocked?'仅限本机默认管理员备份 · 可用 ZIP 迁移':'离线模式 · 可筛选 ZIP。已装旧版服务端可点右侧检测';
-  backup.disabled=blocked;backup.textContent=ready?'备份当前酒馆':blocked?'本机备份受限':'检测旧版服务';
-  backup.onclick=async()=>{
-   if(ready){openPack();return}
-   backup.disabled=true;info.textContent='正在读取旧版清单…';
-   try{
-    const first=await post('list');
-    if(!Array.isArray(first.items)||!Array.isArray(first.skipped))throw Error();
-    if(d.open)openPack(first)
-   }catch{info.textContent='未连接本机备份服务。可直接使用下方 ZIP 迁移。'}
-   finally{backup.disabled=false}
-  }
- })
+ root.querySelector('button').onclick=()=>d.close();d.onclose=()=>host.remove();d.showModal()
 }
 jQuery(()=>{
  const parent=document.querySelector('#extensions_settings')||document.querySelector('#extensions_settings2');
  if(!parent||document.getElementById('luna-pack-launch'))return;
- const b=el('button','月台 · 备份与迁移 1.5');b.type='button';b.id='luna-pack-launch';b.className='menu_button menu_button_icon';b.style.width='fit-content';b.onclick=launch;parent.prepend(b)
+ const host=el('div');host.id='luna-pack-launch';
+ const root=host.attachShadow({mode:'open'});
+ root.innerHTML=`<style>
+ :host{display:block;width:100%;margin:8px 0 12px}section{padding:12px;border:1px solid #c9d8cf;border-radius:16px;color:#20473e;background:#f8f7ef;font:14px/1.5 system-ui,sans-serif}
+ header{display:flex;align-items:center;justify-content:space-between;margin:0 3px 9px;font-weight:650}small{letter-spacing:2px;font:12px Georgia,serif}
+ div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(128px,100%),1fr));gap:8px}
+ button{padding:13px 8px;border:1px solid #c4d6c9;text-align:left;border-radius:12px;font:600 15px/1.5 system-ui,sans-serif;background:#e6efe7;color:#174939;cursor:pointer}
+ button:first-child{color:#fffdf5;background:#1d5046;border-color:#1d5046}span{display:block;font-size:12px;font-weight:400;margin-top:4px;opacity:.9}
+ button:focus-visible{outline:3px solid #d9a758}button:hover{filter:brightness(.94)}
+ </style><section><header>月台<small>LUNA PACK　1.6</small></header><div>
+ <button type="button" id="backup">备份当前酒馆<span>读取本机资料并打包</span></button>
+ <button type="button" id="transfer">跨酒馆搬家<span>筛选或合并已有 ZIP</span></button>
+ </div></section>`;
+ root.querySelector('#backup').onclick=()=>openPack();
+ root.querySelector('#transfer').onclick=openTransfer;
+ parent.prepend(host)
 });
