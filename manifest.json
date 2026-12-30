@@ -1,0 +1,10 @@
+{
+  "display_name": "月台 · Luna Pack",
+  "loading_order": 90,
+  "requires": [],
+  "optional": [],
+  "js": "index.js",
+  "author": "Sol & Luna",
+  "version": "1.5.0",
+  "homePage": "https://github.com/AstridS0525/-luna-pack"
+}

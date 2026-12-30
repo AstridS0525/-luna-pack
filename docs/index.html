@@ -1,0 +1,920 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><title>月台 · 跨酒馆搬家</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9ede7;color:#173d36;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;padding:5vh 4vw}main{max-width:900px;margin:auto;background:#fffdf7;border-radius:24px;overflow:hidden;box-shadow:0 18px 80px #163b3520}header{background:#163e38;color:#fffcef;padding:30px 5%;position:relative;overflow:hidden}header svg{position:absolute;right:3%;top:0;width:37%;height:100%;color:#e4c892}small{font:12px Georgia;letter-spacing:3px;color:#efd6aa}h1{margin:9px 0 0;font:600 clamp(24px,4vw,34px)/1.5 Georgia,serif}section{padding:22px 5%}h2{font-size:16px;margin:0 0 10px}p{margin:6px 0;color:#567168;font-size:14px}button,select{font:inherit;color:inherit;border-radius:10px;cursor:pointer;background:#fffefa;border:1px solid #c6d5ca;padding:9px 14px}button:hover{border-color:#347e67}button:focus-visible,select:focus-visible{outline:3px solid #d8aa6f}#begin{background:#1e594d;color:white;font-weight:600;min-width:150px}#begin:disabled{opacity:.55}#settings,.pair,.end,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}#settings{margin-bottom:18px;justify-content:space-between}.pair{align-items:stretch}.slot{flex:1 1 285px;min-width:0;background:#f1f5ef;border:1px dashed #9ebaae;border-radius:14px;padding:18px}.slot+div{background:#f9f3e8;border-color:#cfb98f}.slot.over{box-shadow:inset 0 0 0 2px #347963}.slot p{min-height:46px}.file{overflow-wrap:anywhere;font-weight:600;min-height:24px;margin:7px 0}.end{justify-content:space-between;border-top:1px solid #e6e6da;padding-top:17px;margin-top:18px}.end p{flex:1;min-width:165px}#state{color:#904522;overflow-wrap:anywhere}details{margin-top:16px;font-size:14px}summary{cursor:pointer}footer{padding:13px 5%;font-size:12px;color:#496259;background:#f3f3eb}label{display:flex;align-items:center;gap:8px}input{accent-color:#236252;width:18px;height:18px}#clear{font-size:13px} @media(max-width:640px){body{padding:10px}header svg{opacity:.3;width:42%}header{padding:18px 5%}section{padding:15px}.slot{padding:12px}.slot p{min-height:0}.file:empty{display:none}button,select{font-size:14px;padding:8px}#settings{gap:8px}.end{margin-top:12px}#begin{width:100%}}
+</style></head><body><main>
+<header><svg viewBox="0 0 320 150" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="236" cy="73" r="56" opacity=".3"/><path d="M230 27a37 37 0 1 0 44 51 34 34 0 0 1-44-51Z" fill="#e6cf9c"/><path d="M3 124h310M15 131h215M33 139h236M59 111V46q0-17 19-17h70q19 0 19 17v65q0 8-10 8H69q-10 0-10-8ZM76 114l-9 11m84-11 9 11M59 87h108M72 48h82v28H72zM113 48v28m-14-38h28"/><circle cx="80" cy="102" r="5"/><circle cx="146" cy="102" r="5"/><path d="M182 38h18m-9-9v18m91 41h19m-10-10v20M21 66h20M31 56v20"/></svg><small>LUNA PACK　 /　 1.5</small><h1>月台 · 跨酒馆搬家</h1>先挑选，再核对，另存一份新备份。</header>
+<section><div id="settings"><label>迁往<select id="dest"><option value="tt">TauriTavern · iOS / 安卓</option><option value="st">SillyTavern · 月台恢复</option></select></label><label><input type="checkbox" id="merge" checked>保留目标酒馆已有资料</label></div>
+<div class="pair"><div id="from" class="slot"><h2>01　带走哪些资料？</h2><p>放入原酒馆的月台 ZIP、用户备份，或选择解压后的文件夹。</p><div class="file" id="fromName"></div><div class="line"><button id="zip">选择来源 ZIP</button><button id="folder">选文件夹</button></div><input hidden type="file" id="z" accept=".zip"><input hidden type="file" id="f" webkitdirectory multiple></div>
+<div id="to" class="slot"><h2>02　搬进哪一套酒馆？</h2><p id="targetTip"></p><div class="file" id="toName"></div><div class="line"><button id="target">选择目标 ZIP</button><button id="clear" hidden>移除</button></div><input hidden type="file" id="t" accept=".zip"></div></div>
+<div class="end"><p id="hint"></p><button id="begin">挑选迁移内容 →</button></div><p id="state" role="status"></p>
+<details><summary>如何导入？哪些内容不会自动带走？</summary>
+<p>苹果酒馆请先在「扩展 → 数据迁移」导出当前数据。合并后将新 ZIP 保存到 iPhone 的「文件」，回同一面板导入数据归档包，不用解压。SillyTavern 使用月台恢复工具。两边都请先保留独立原包，核对导入结果后再清理。</p>
+<p>合并以目标的设置为底。只补人设、正则、全局脚本和可识别的缺失配置，已有同名插件设置整组保留。浏览器数据库、跨平台不兼容的插件、外部网址资源需要另外处理。选中全局脚本后还需在目标安装兼容的酒馆助手。</p>
+<p>仅支持单用户、未加密的 Store / Deflate ZIP，单文件至多 512 MB。大包建议在电脑新版 Chrome 或 Edge 操作。手机保存受内存限制。目标请使用刚导出的完整备份，避免期间继续聊天。不会更新原文件，请另存新文件名。</p></details></section>
+<footer>本机离线处理　·　不上传　·　ZIP 未加密，含设置和插件的备份可能含密钥或可执行脚本，仅导入自己的可信备份。</footer></main>
+<script>
+
+const offline=true;
+const labels={'characters':'角色卡与立绘','chats':'个人聊天','groups':'群组','group chats':'群聊记录','worlds':'世界书','User Avatars':'用户头像','backgrounds':'背景','themes':'主题美化','movingUI':'界面布局','QuickReplies':'快速回复','extensions':'个人扩展','user':'图片、附件与工作流','vectors':'向量库','assets':'素材','backups':'历史备份','thumbnails':'缩略图','settings.json':'整份设置（含插件配置）','secrets.json':'API 密钥'};
+
+const stores=[
+ ['api-config-manager','API Config Manager',['api-config-manager']],
+ ['st-api-vault','通用钥匙 API 管理器',['apiVault']],
+ ['JS-Slash-Runner','酒馆助手 · 全局脚本和设置（新旧版）',['tavern_helper','TavernHelper']],
+ ['PresetWorldBookTransfer','预设备忘录 · 扩展数据',['PresetWorldBookTransfer','preset-worldbook-transfer']],
+ ['preset-transfer','预设转移 · 工具设置',['presetTransfer']],
+ ['wkwk-yushe','预设更新编辑器 · 快照与设置',['preset_compare_snapshots','preset_compare_native_groups','preset_compare_api_manager']],
+ ['sillytavern-one-click-snapshot','一键快照 · 存档与绑定',['one_click_snapshot']],
+ ['','预设工坊配置',['presetAtelier']],
+ ['','酒馆连接配置',['connectionManager']],
+ ['','全局变量 · 含部分脚本的运行数据',['variables']]
+];
+const wholeGroup='整份设置（含插件配置）',subGroup='单选插件资料';
+const alias={'api-config-manager':'API 配置管理','preset-transfer':'预设转移与缝合','JS-Slash-Runner':'酒馆助手','st-api-vault':'通用钥匙 API 管理器'};
+const people='单选用户人设',scripts='单选助手脚本';
+function readable(raw,who='',role=''){
+ if(typeof raw!=='string')return '';
+ let t=raw.trim();
+ if(!t)return '';
+ if(/^[\[{]/.test(t)&&/[\]}]$/.test(t)){
+  try{
+   const obj=JSON.parse(t);
+   if(obj&&typeof obj==='object'){
+    const fields=Array.isArray(obj)?obj:Object.entries(obj).filter(([k])=>!/script|style|code|url|api|token|secret|passwor|prompt|html|id$|img|base64|image/i.test(k)).map(([,v])=>v);
+    t=fields.filter(v=>typeof v==='string').join('\n')
+   }
+  }catch{}
+ }
+ t=t.replace(/&lt;/gi,'<').replace(/&gt;/gi,'>').replace(/&quot;/gi,'"').replace(/&#39;|&apos;/gi,"'").replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&')
+ .replace(/<!--[\s\S]*?(?:-->|$)/g,'').replace(/<(script|style|iframe|svg|head|noscript|code|object|canvas|template)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi,'')
+ .replace(/~~~[^\n]*\n[\s\S]*?(?:~~~|$)|\x60\x60\x60(?:js|javascript|typescript|css|json|python)\b[\s\S]*?(?:\x60\x60\x60|$)/gi,'')
+ .replace(/\x60\x60\x60(?:\w+)?/g,'').replace(/<%[\s\S]*?%>/g,'')
+ .replace(/<\/?(?:br|p|div|li|tr|h[1-6]|section|summary|details|hr)\b[^>]*>/gi,'\n')
+ .replace(/<[/!a-zA-Z\u4e00-\u9fff][^<>]*>/g,'')
+ .replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]+)\]\(https?:\/\/[^)]*\)/g,'$1')
+ .replace(/\{\{\s*user\s*\}\}/gi,()=>who||'你').replace(/\{\{\s*char\s*\}\}/gi,()=>role||'角色')
+ .replace(/\{\{[^{}]*\}\}/g,'').replace(/\{\{[^{}]*\}\}/g,'').replace(/data:[^\s;,]+;base64,\S+/gi,'')
+ .replace(/^\s*(?:const |function |let |var |import |export |document\.|window\.|@import |@media |[.#][\w-]+\s*\{).*$/gm,'')
+ .replace(/^\s*[{}\[\],]+\s*$/gm,'').replace(/\r/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n\s*\n+/g,'\n\n').trim();
+ return scrub(t)
+}
+function partInfo(x){
+ if(x.key==='persona'){
+  const desc=typeof x.description==='string'?x.description:x.description?.description;
+  return {personName:readable(x.value)||'未命名人设',bio:readable(desc,x.value)}
+ }
+ if(x.key==='helperScript'){
+  const v=x.legacy?x.value?.value:x.value;
+  return {scriptName:readable(v?.name)||'未命名脚本',status:v?.enabled===true?'已开启':v?.enabled===false?'已关闭':'未标记',folder:(x.parents||[]).map(f=>readable(f.name)).join(' / '),legacy:!!x.legacy,info:readable(v?.info).slice(0,1600)}
+ }
+ return {}
+}
+function splitScripts(ext,add){
+ for(const [list,legacy] of [[ext.tavern_helper?.script?.scripts,false],[ext.TavernHelper?.script?.scriptsRepository,true]]){
+  let num=0;
+  function visit(nodes,parents=[]){
+   if(!Array.isArray(nodes))return;
+   for(const x of nodes){
+    if(!x||typeof x!=='object')continue;
+    const v=legacy?x.value:x;
+    if(!v||typeof v!=='object')continue;
+    if(x.type==='folder'||Array.isArray(v.scripts)){
+     const {scripts:children,...meta}=v;
+     visit(children,[...parents,meta]);continue
+    }
+    if(typeof v.name!=='string')continue;
+    const n=(legacy?'旧版 ':'')+String(++num).padStart(3,'0')+' · '+v.name;
+    add(scripts,n,{key:'helperScript',value:x,parents,legacy})
+   }
+  }
+  visit(list)
+ }
+}
+
+function fragments(s,add){
+ const ext=s.extension_settings||{};splitScripts(ext,add);
+ for(const [plugin,n,keys] of stores){
+  const value=Object.fromEntries(keys.filter(k=>Object.hasOwn(ext,k)).map(k=>[k,ext[k]]));
+  if(Object.keys(value).length)add(subGroup,n,{key:'extension',value},'',plugin)
+ }
+ const regexKey=Array.isArray(ext.regex)?'regex':'regex_scripts';
+ if(Array.isArray(ext[regexKey]))ext[regexKey].forEach((value,i)=>add('单选全局正则',(value?.scriptName||'正则')+' · '+(i+1),{key:'regex',value,regexKey}));
+ for(const [i,value] of Object.entries(s.power_user?.personas||{}))add('单选用户人设',value+' · '+i,{key:'persona',value,i,description:s.power_user.persona_descriptions?.[i]},i)
+}
+const imageRE=/\.(png|jpe?g|webp|gif|avif|bmp)$/i;
+function allowedPreview(a){
+ return ['角色卡与立绘','背景','用户头像','世界书','预设与提示词','主题美化','个人聊天','群聊记录','群组','快速回复','素材','图片、附件与工作流','单选全局正则'].includes(a.g)
+}
+function pluginLabel(a,m){
+ const display=String(m?.display_name||alias[a.n]||a.n).slice(0,160);
+ a.display=display+(alias[a.n]&&!display.includes(alias[a.n])?' · '+alias[a.n]:'');
+ a.detail=[m?.version?'版本 '+m.version:'',m?.author?'作者 '+m.author:'',m?.description||''].join('  ').slice(0,600);
+}
+function scrub(t){
+ return t.replace(/(["']?(?:[\w-]*(?:secret|password|token|api[_-]?key|authorization|credential|private_key)[\w-]*)["']?\s*[:=]\s*)("[^\n"]*"|'[^\n']*'|[^\n,}]+)/gi,'$1"[隐藏]"').replace(/\b(?:sk-|Bearer\s+)[\w.-]{6,}/gi,'[隐藏]')
+}
+
+function partSummary(part){
+ if(part.key!=='extension')return '';
+ const value=part.value;
+ if(!value.tavern_helper&&!value.TavernHelper)return '含对应插件保存在设置中的数据。恢复将替换同组数据。为保护隐私，不展示字段内容。';
+ const names=[];
+ function visit(a){if(!Array.isArray(a))return;for(const x of a){if(x?.type==='folder'||Array.isArray(x?.scripts))visit(x.scripts);else if(typeof x?.name==='string')names.push(x.name.slice(0,120))}}
+ visit(value.tavern_helper?.script?.scripts);visit(value.TavernHelper?.script?.scriptsRepository);
+ return '识别到 '+names.length+' 个带名称的脚本（新旧记录可能重复）。仅列名称，不运行脚本。角色卡和预设中内嵌的脚本需另带对应文件。\n\n'+names.join('\n')
+}
+
+function saveBlob(b,name){
+ const a=el('a');a.href=URL.createObjectURL(b);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+}
+async function bytesFor(a){
+ if(offline){if(a.pf.size>33554432)throw Error('文件超过 32 MB');return a.pf.load()}
+ const r=await fetch(api+'preview',{method:'POST',headers:getRequestHeaders(),body:JSON.stringify({id:a.id})});
+ if(!r.ok)throw Error('暂时无法读取，请重新扫描');
+ return new Uint8Array(await r.arrayBuffer())
+}
+function objectImage(buf,path){return URL.createObjectURL(new Blob([buf],{type:'image/'+path.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')}))}
+function portraits(d){
+ const cache=new Map(),jobs=[],targets=new WeakMap();let running=0,closed=false;
+ const observer=new IntersectionObserver(entries=>{
+  for(const e of entries)if(e.isIntersecting){observer.unobserve(e.target);jobs.push(e.target)}
+  pump()
+ },{root:d.querySelector('.list'),rootMargin:'100px'});
+ function pump(){
+  while(!closed&&running<4&&jobs.length){
+   const node=jobs.shift();if(!node.isConnected)continue;
+   const a=targets.get(node);running++;
+   if(!cache.has(a.id))cache.set(a.id,bytesFor(a).then(bytes=>{
+    if(closed)return '';return objectImage(bytes,a.preview)
+   }).catch(()=>''));
+   cache.get(a.id).then(url=>{
+    if(!url||!node.isConnected)return;
+    const img=el('img');img.alt='头像';img.onload=()=>node.replaceChildren(img);img.src=url
+   }).finally(()=>{running--;pump()})
+  }
+ }
+ d.addEventListener('close',()=>{closed=true;observer.disconnect();for(const job of cache.values())job.then(url=>{if(url)URL.revokeObjectURL(url)});cache.clear()},{once:true});
+ return {reset(){observer.disconnect();jobs.length=0},watch(node,a){if(a?.preview&&imageRE.test(a.preview)){targets.set(node,a);observer.observe(node)}}}
+}
+function cardData(b){
+ if(b[0]!==137){try{return JSON.parse(new TextDecoder().decode(b))}catch{return null}}
+ const dv=new DataView(b.buffer,b.byteOffset,b.byteLength),decoder=new TextDecoder();
+ let fallback=null;
+ for(let i=8;i+12<=b.length;){
+  const len=dv.getUint32(i),p=i+8;
+  if(p+len+4>b.length)break;
+  const kind=dv.getUint32(i+4);
+  if((kind===0x74455874||kind===0x69545874)&&len<33554432){
+   const tag=decoder.decode(b.subarray(p,p+6)).split('\0')[0];
+   if(tag==='chara'||tag==='ccv3')try{
+    let payload=decoder.decode(b.subarray(p+tag.length+1,p+len));
+    if(kind===0x69545874)payload=payload.replace(/^\0{4}/,'');
+    const raw=atob(payload),bytes=new Uint8Array(raw.length);
+    for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j);
+    const parsed=JSON.parse(decoder.decode(bytes));
+    if(tag==='ccv3')return parsed;fallback=parsed
+   }catch{}
+  }
+  i=p+len+4
+ }
+ return fallback
+}
+function sectionsFor(obj){
+ const x=obj?.data||obj||{},name=readable(x.name)||'角色';
+ const text=s=>readable(s,'你',name);
+ const details=[['人物介绍',x.description],['性格',x.personality],['场景',x.scenario],['作者的话',x.creator_notes||obj?.creatorcomment]].map(([h,t])=>[h,text(t)]).filter(x=>x[1]);
+ const results=[['人物资料',details.map(([h,t])=>h+'\n'+t).join('\n\n')||'没有可显示的人物介绍。']];
+ function push(label,s){const raw=typeof s==='string'?s:s?.content||s?.text||s?.mes;
+  results.push([label,text(raw)||(raw?'这条开场白主要是排版或脚本，已隐藏代码。':'此条开场白为空。')])}
+ push('默认开场白',x.first_mes??obj?.first_mes);
+ for(const [key,label] of [['alternate_greetings','备用开场白'],['group_only_greetings','群聊开场白']]){
+  const arr=x[key]??obj?.[key];if(Array.isArray(arr))arr.forEach((s,i)=>push(label+' '+(i+1),s))
+ }
+ return {name,results}
+}
+async function detail(root,a){
+ const dialog=el('dialog'),header=el('header'),body=el('div'),close=el('button','关闭'),heading=el('h2',a.personName||a.scriptName||a.n.replace(/\.(png|json)$/i,'')),text=el('pre','正在读取…');
+ dialog.className='peek reader';body.className='readerBody';header.append(heading,close);dialog.append(header,body);root.append(dialog);
+ let url;dialog.onclose=()=>{if(url)URL.revokeObjectURL(url);dialog.remove()};close.onclick=()=>dialog.close();dialog.showModal();
+ const pane=el('div');pane.className='readpane';pane.append(text);body.append(pane);
+ if(a.g===scripts){text.textContent=[a.legacy?'旧版脚本':'全局脚本',a.status,a.folder].filter(Boolean).join(' · ')+'\n\n'+(a.info||'这条脚本没有文字说明。预览不会运行脚本。');return}
+ const person=a.g===people,src=person?a.avatar:a;
+ if(person)text.textContent=a.bio||'未填写可展示的简介。';
+ if(!src?.preview){body.prepend(el('small',person?'未找到对应头像，仍可备份人设。':'没有预览文件。'));return}
+ try{
+  const bytes=await bytesFor(src);if(!dialog.open)return;
+  if(imageRE.test(src.preview)){
+   const img=el('img');img.alt=person?'人设头像':'角色卡封面';img.src=url=objectImage(bytes,src.preview);body.prepend(img)
+  }
+  if(person)return;
+  const obj=cardData(bytes);
+  if(!obj){text.textContent='图片里没有识别到可读的角色资料。';return}
+  const {name,results}=sectionsFor(obj);heading.textContent=name;
+  const controls=el('div'),prev=el('button','‹'),next=el('button','›'),select=el('select'),info=el('button','人物资料'),count=el('small');
+  prev.title='上一条开场白';next.title='下一条开场白';select.setAttribute('aria-label','切换开场白');controls.className='chapters';
+  results.forEach(([label,t],i)=>{const opt=el('option',label+(i?' · '+t.length+' 字':''));opt.value=i;select.append(opt)});
+  const show=i=>{select.value=String(i);text.textContent=results[i][1];text.scrollTop=0;prev.disabled=i<=1;next.disabled=i===results.length-1;info.classList.toggle('on',i===0);count.textContent=(i?i+' / '+(results.length-1)+' 条开场白':'共 '+(results.length-1)+' 条开场白')+'　·　仅预览，导出保留整张卡'};
+  prev.onclick=()=>show(+select.value-1);next.onclick=()=>show(+select.value+1);select.onchange=()=>show(+select.value);info.onclick=()=>show(+select.value===0?1:0);
+  controls.append(info,prev,select,next);pane.prepend(controls,count);show(1);
+ }catch(e){if(!person)text.textContent=e.message;else body.prepend(el('small','头像暂时无法读取'))}
+}
+
+function textPreview(t,g){
+ if(['个人聊天','群聊记录'].includes(g)){
+  const messages=t.split(/\r?\n/).slice(0,18).map(line=>{try{const x=JSON.parse(line);return x.mes?String(x.name||'消息')+'　'+String(x.mes).slice(0,1200):''}catch{return ''}}).filter(Boolean);
+  if(messages.length)return scrub(messages.join('\n\n')).slice(0,6000)
+ }
+ try{
+  const obj=JSON.parse(t);
+  if(g==='世界书'&&obj.entries)t=Object.values(obj.entries).slice(0,16).map(x=>[x.comment||x.key,x.content].join('\n')).join('\n\n');
+  else if(g==='预设与提示词'&&Array.isArray(obj.prompts))t=obj.prompts.slice(0,30).map(x=>x.name+'\n'+String(x.content||'').slice(0,500)).join('\n\n');
+  else t=JSON.stringify(obj,null,2)
+ }catch{}
+ return scrub(t).slice(0,6000)
+}
+async function preview(root,a){
+ if(a.g===people||a.g===scripts||a.g==='角色卡与立绘'&&!a.n.endsWith('/')&&/\.(png|json)$/i.test(a.n))return detail(root,a);
+ const box=el('dialog'),close=el('button','关闭'),bar=el('header'),body=el('div'),txt=el('pre','读取中…');
+ box.className='peek';bar.append(el('h2',a.display||a.n),close);body.append(el('small',a.location+'  ·  '+size(a.size)),txt);box.append(bar,body);root.append(box);
+ let url;box.onclose=()=>{if(url)URL.revokeObjectURL(url);box.remove()};close.onclick=()=>box.close();box.showModal();
+ try{
+  if(!a.preview){
+   txt.textContent=a.display?[a.detail||'插件信息',a.count+' 个文件',stores.filter(s=>s[0]===a.n).map(s=>'关联设置　'+s[1]).join('\n')].join('\n\n'):a.summary||tips[a.g]?.[1]||'此项只显示文件信息。';
+   return
+  }
+  if(!/\.(png|jpe?g|webp|gif|avif|bmp|jsonl?|txt|md|css|ya?ml)$/i.test(a.preview)){txt.textContent='暂不预览这种格式。';return}
+  let b;
+  if(offline){if(a.pf.size>32*1024*1024)throw Error('超过 32 MB，仅显示信息');b=await a.pf.load()}
+  else{
+   const res=await fetch(api+'preview',{method:'POST',headers:getRequestHeaders(),body:JSON.stringify({id:a.id})});
+   if(!res.ok)throw Error('预览不可用，请重新扫描或检查文件大小');b=new Uint8Array(await res.arrayBuffer())
+  }
+  if(!box.open)return;
+  if(imageRE.test(a.preview)){
+   const img=el('img');img.alt='图片预览';img.src=url=URL.createObjectURL(new Blob([b],{type:'image/'+a.preview.split('.').pop().toLowerCase().replace(/^jpg$/,'jpeg')}));
+   body.insertBefore(img,txt);txt.textContent='';
+  }else txt.textContent=textPreview(new TextDecoder().decode(b.subarray(0,98000)),a.g)||'没有可显示的文字。'
+ }catch(e){txt.textContent=e.message}
+}
+
+const enc=new TextEncoder(),dec=new TextDecoder(),utf=s=>enc.encode(s);
+const v=b=>new DataView(b.buffer,b.byteOffset,b.byteLength),get=(b,i,l=4)=>l===8?Number(v(b).getBigUint64(i,true)):l===2?v(b).getUint16(i,true):v(b).getUint32(i,true);
+const read=async(f,p,n)=>{if(p<0||n<0||p+n>f.size)throw Error('ZIP 数据不完整');return new Uint8Array(await f.slice(p,p+n).arrayBuffer())};
+const table=Array.from({length:256},(_,v)=>{for(let i=0;i<8;i++)v=(v>>>1)^((v&1)?0xedb88320:0);return v});
+function crc32(b){let crc=-1;for(let i=0;i<b.length;i++)crc=table[(crc^b[i])&255]^(crc>>>8);return (~crc)>>>0}
+async function sha(b){return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',b)),x=>x.toString(16).padStart(2,'0')).join('')}
+async function unzip(f){
+ const tail=await read(f,Math.max(f.size-65577,0),Math.min(f.size,65577));
+ let i=tail.length-22;
+ while(i>=0&&(get(tail,i)!==0x06054b50||i+22+get(tail,i+20,2)!==tail.length))i--;
+ if(i<0)throw Error('请选完整的 ZIP 文件，暂不支持 7z、RAR 和分卷包。');
+ let n=get(tail,i+10,2),len=get(tail,i+12),off=get(tail,i+16);
+ if(i>=20&&get(tail,i-20)===0x07064b50){
+  const z=await read(f,get(tail,i-12,8),56);
+  if(get(z,0)!==0x06064b50)throw Error('ZIP64 索引异常');
+  n=get(z,32,8);len=get(z,40,8);off=get(z,48,8)
+ }
+ if(n>250000||len>128*1024*1024)throw Error('目录过大，请先解压再选择文件夹');
+ const cd=await read(f,off,len),out=[];
+ for(let j=0,p=0;j<n;j++){
+  if(get(cd,p)!==0x02014b50)throw Error('压缩包目录无效');
+  const nl=get(cd,p+28,2),xl=get(cd,p+30,2),cl=get(cd,p+32,2),flags=get(cd,p+8,2),method=get(cd,p+10,2),crc=get(cd,p+16);
+  if(flags&1)throw Error('请先在本机解密压缩包，再导入文件夹。');
+  let bytes=cd.subarray(p+46,p+46+nl),name;
+  try{name=new TextDecoder('utf-8',{fatal:true}).decode(bytes)}catch{name=new TextDecoder('gb18030',{fatal:true}).decode(bytes)}
+  let size=get(cd,p+24),c=get(cd,p+20),at=get(cd,p+42);
+  for(let x=p+46+nl;x+4<=p+46+nl+xl;x+=4+get(cd,x+2,2)){
+   if(get(cd,x,2)!==1)continue;let a=x+4;
+   if(size===4294967295){size=get(cd,a,8);a+=8}
+   if(c===4294967295){c=get(cd,a,8);a+=8}
+   if(at===4294967295)at=get(cd,a,8)
+  }
+  p+=46+nl+xl+cl;
+  if(name.endsWith('/')){out.push({name,size:0,directory:true,load:async()=>new Uint8Array()});continue}
+  out.push({name,size,load:async()=>{
+   if(size>512*1024*1024)throw Error('单个文件超过 512 MB，请另行复制：'+name);
+   const h=await read(f,at,30);
+   if(get(h,0)!==0x04034b50)throw Error('文件头损坏');
+   const start=at+30+get(h,26,2)+get(h,28,2);
+   let data;
+   if(method===0)data=await read(f,start,c);
+   else if(method===8){
+    const reader=f.slice(start,start+c).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    data=new Uint8Array(size);let pos=0;
+    for(;;){const {done,value}=await reader.read();if(done)break;if(pos+value.length>size){await reader.cancel();throw Error('解压大小异常')}data.set(value,pos);pos+=value.length}
+    if(pos!==size)throw Error('文件长度错误')
+   }else throw Error('该压缩算法不支持，请先解压');
+   if(data.length!==size||crc32(data)!==crc)throw Error('校验失败：'+name);
+   return data
+  }})
+ }
+ return out
+}
+const userRoot='data/default-user/',publicRoot='public/scripts/extensions/third-party/';
+async function catalogue(raw){
+ const groups=new Map(),skipped=[],seen=new Set();
+ const paths=raw.map(f=>f.name.replace(/\\/g,'/').replace(/^(\.\/)+/,''));
+ let prefix='';
+ const top=paths.find(x=>/(^|\/)luna\.json$/.test(x))||paths.find(x=>/(^|\/)data\/default-user\//.test(x))||paths.find(x=>/(^|\/)default-user\//.test(x))||paths.find(x=>/(^|\/)settings\.json$/.test(x)&&!x.includes('extensions/'))||paths.find(x=>x.includes('third-party/'))||paths[0]||'';
+ if(/(^|\/)luna\.json$/.test(top))prefix=top.slice(0,-9);
+ else if(top.includes('data/default-user/'))prefix=top.split('data/default-user/')[0];
+ else if(top.includes('default-user/'))prefix=top.split('default-user/')[0];
+ else if(top.includes('extensions/third-party/')&&!top.includes(publicRoot))prefix=top.split('extensions/third-party/')[0];
+ else if(top.includes('third-party/'))prefix=top.includes(publicRoot)?top.split(publicRoot)[0]:top.split('third-party/')[0];
+ else if(top.endsWith('settings.json'))prefix=top.slice(0,-13);
+ else if(paths.every(x=>x.startsWith(top.split('/')[0]+'/'))&&!Object.hasOwn(labels,top.split('/')[0]))prefix=top.split('/')[0]+'/';
+ const old=paths.some(x=>x===prefix+'user/settings.json'||/^user\/(characters|chats|themes|User Avatars|worlds|extensions)\//.test(x.slice(prefix.length)))||paths.includes(prefix+'luna.json')&&!paths.some(x=>x.startsWith(prefix+userRoot));
+ const bare=paths.includes(prefix+'settings.json')||paths.some(x=>/^(characters|chats|worlds|themes|User Avatars|OpenAI Settings)\//.test(x.slice(prefix.length)));
+ const parents=new Set();for(const x of paths){const p=x.replace(/\/$/,'').split('/');p.pop();while(p.length){parents.add(p.join('/')+'/');p.pop()}}
+ function add(g,n,f,risk=false,link='',plugin=''){
+  const id=g+'\0'+n;
+  if(!groups.has(id))groups.set(id,{id,g,n,risk,link,plugin,files:[],size:0,count:0,location:f.path});
+  const a=groups.get(id);a.size+=f.size;a.count++;a.files.push(f)
+ }
+ for(const [j,f] of raw.entries()){
+  const name=paths[j];if(f.directory&&parents.has(name))continue;
+  if(!name.startsWith(prefix)){skipped.push(name);continue}
+  let p=name.slice(prefix.length);if(!p||p==='luna.json')continue;
+  if(p.replace(/\/$/,'').split('/').some(k=>!k||k==='.'||k==='..'||k.toLowerCase()==='.git'||/[<>:"|?*\x00-\x1f]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(k))||/(^|\/)(\.env(\.|$)|__MACOSX\/)/i.test(p)){skipped.push(name);continue}
+  if(p.startsWith('extensions/third-party/')&&!bare)p=publicRoot+p.slice('extensions/third-party/'.length);
+  else if(p.startsWith('default-user/'))p='data/'+p;
+  else if(p.startsWith('third-party/'))p='public/scripts/extensions/'+p;
+  else if(old&&p.startsWith('user/'))p=userRoot+p.slice(5);
+  else if(!p.startsWith(userRoot)&&!p.startsWith(publicRoot)&&!p.startsWith('parts/')&&!p.startsWith('plugins/')&&p!=='config.yaml'){
+   if((bare&&!/^(data|public|plugins)\//.test(p))||Object.hasOwn(labels,p.split('/')[0])||/^(.* Settings|instruct|context|sysprompt|reasoning)\//.test(p))p=userRoot+p;
+   else{skipped.push(name);continue}
+  }
+  if(p.endsWith('/secrets.json')&&p!==userRoot+'secrets.json'||[publicRoot,userRoot+'extensions/'].some(root=>['luna-pack/','-luna-pack/'].some(n=>p.toLowerCase().startsWith(root+n)))||p==='plugins/luna-pack.mjs'){skipped.push(name);continue}
+  if(seen.has(p.toLowerCase()))throw Error('重名文件，请分开导入：'+p);
+  seen.add(p.toLowerCase());f.path=p;
+  if(f.directory){if(p.startsWith(userRoot)&&p!==userRoot)add('空文件夹',p.slice(userRoot.length),f);continue}
+  if(p.startsWith(publicRoot)){add('全局扩展',p.slice(publicRoot.length).split('/')[0],f);continue}
+  if(p.startsWith('plugins/')){add('服务端插件',p.split('/')[1],f,true);continue}
+  if(p==='config.yaml'){add('服务器配置',p,f,true);continue}
+  if(p.startsWith('parts/')){
+   if(!p.endsWith('.json')){skipped.push(name);continue}
+   const x=JSON.parse(dec.decode(await f.load()));
+   if(x.key==='persona'||x.key==='helperScript'){
+    const g=x.key==='persona'?people:scripts,n=(x.key==='persona'?x.value:partInfo(x).scriptName)+' · '+j;
+    add(g,n,f,false,x.i||'');Object.assign(groups.get(g+'\0'+n),partInfo(x),{saved:true});continue
+   }
+   if(x.key==='extension'&&(x.value?.tavern_helper||x.value?.TavernHelper)){
+    const n='酒馆助手 · 整组配置';add(subGroup,n,f,false,'','JS-Slash-Runner');
+    Object.assign(groups.get(subGroup+'\0'+n),{summary:partSummary(x),saved:true});
+    splitScripts(x.value,(g,n,part)=>{const b=utf(JSON.stringify(part));add(g,n,{path:'parts/'+crypto.randomUUID()+'.json',size:b.length,load:async()=>b});Object.assign(groups.get(g+'\0'+n),partInfo(part))});continue
+   }
+   let title=x.key==='persona'?x.value+' · '+x.i:x.key==='regex'?x.value.scriptName:stores.find(s=>s[2].some(k=>Object.hasOwn(x.value,k)))?.[1];
+   add('已拆分设置',String(title||'设置片段')+' · '+j,f,true);continue
+  }
+  const r=p.slice(userRoot.length),[top,...rest]=r.split('/'),sub=rest.join('/');
+  const g=Object.hasOwn(labels,top)?labels[top]:/ Settings$|^(instruct|context|sysprompt|reasoning)$/.test(top)?'预设与提示词':'其他用户资料';
+  const link=top==='characters'?(rest.length>1?rest[0]:sub.replace(/\.[^.]+$/,'')):top==='chats'?rest[0]:'';
+  add(g,['backups','thumbnails'].includes(top)?top:top==='extensions'?rest[0]:top==='characters'&&rest.length>1?rest[0]+'/':['预设与提示词','其他用户资料'].includes(g)?r:sub||top,f,/^(secrets\.json|backups|thumbnails)$/i.test(top),link);
+  if(r==='settings.json'){
+   const s=JSON.parse(dec.decode(await f.load()));
+   fragments(s,(g,n,x,l='',plugin='')=>{const b=utf(JSON.stringify(x));add(g,n,{path:'parts/'+crypto.randomUUID()+'.json',size:b.length,load:async()=>b},false,l,plugin);Object.assign(groups.get(g+'\0'+n),partInfo(x),{summary:partSummary(x)})})
+  }
+ }
+ for(const a of groups.values()){
+  if(['全局扩展','个人扩展','服务端插件'].includes(a.g)){
+   const m=a.files.find(f=>f.path.endsWith('/'+a.n+'/manifest.json')&&f.size<512000);
+   let meta;if(m)try{meta=JSON.parse(dec.decode(await m.load()))}catch{}
+   pluginLabel(a,meta);a.location=a.location.split('/'+a.n+'/')[0]+'/'+a.n
+  }
+  if(allowedPreview(a)){a.pf=a.files.find(f=>imageRE.test(f.path))||a.files[0];a.preview=a.pf.path}
+  if(a.g.startsWith('单选'))a.location='settings.json';
+ }
+ if(!groups.size)throw Error('没找到酒馆资料。请选择 default-user、third-party、酒馆目录或它们的 ZIP。');
+ return {items:[...groups.values()],skipped}
+}
+async function writeZip(files,progress,tt=false){
+ const filename=(tt?'Luna-TauriTavern-':'Luna-SillyTavern-')+Date.now()+'.zip';
+ const handle=window.showSaveFilePicker?await window.showSaveFilePicker({suggestedName:filename,types:[{description:'ZIP',accept:{'application/zip':['.zip']}}]}):null;
+ if(!handle&&files.reduce((sum,f)=>sum+f.size,0)>1200*1024*1024)throw Error('当前浏览器不能流式保存大包。请用桌面 Chrome 或 Edge，或分批选择。');
+ const stream=handle?await handle.createWritable():null,chunks=[],central=[],manifest=[];
+ let off=0;
+ const put=async b=>{if(stream)await stream.write(b);else chunks.push(b);off+=b.length};
+ const hdr=(n,...fields)=>{const b=new Uint8Array(n);for(const [i,num,l] of fields)l===2?v(b).setUint16(i,num,true):l===8?v(b).setBigUint64(i,BigInt(num),true):v(b).setUint32(i,num,true);return b};
+ async function entry(f){
+  const name=utf(f.path),data=await f.load(),crc=crc32(data),pos=off;
+  let compressed=data,method=0;
+  if(data.length>256&&!imageRE.test(f.path)&&!/\.(mp[34]|zip|ogg|wav)$/i.test(f.path)){
+   const z=await new Response(new Blob([data]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer();
+   if(z.byteLength<data.length){compressed=new Uint8Array(z);method=8}
+  }
+  if(name.length>65535)throw Error('路径过长');
+  const local=hdr(30,[0,0x04034b50],[4,20,2],[6,2048,2],[8,method,2],[12,33,2],[14,crc],[18,compressed.length],[22,data.length],[26,name.length,2]);
+  const large=pos>=4294967295;
+  const cd=hdr(46,[0,0x02014b50],[4,45,2],[30,large?12:0,2],[38,f.directory?16:0],[42,large?4294967295:pos]);cd.set(local.subarray(4,28),6);
+  if(large)v(cd).setUint16(6,45,true);
+  central.push(cd,name);if(large)central.push(hdr(12,[0,1,2],[2,8,2],[4,pos,8]));
+  await put(local);await put(name);if(compressed.length)await put(compressed);
+  manifest.push(f.directory?{path:f.path,directory:true}:{path:f.path,size:data.length,sha256:await sha(data)})
+ }
+ try{
+  for(const [i,f] of files.entries()){
+   if(i%15===0){progress('正在打包 '+(i+1)+' / '+files.length);await new Promise(r=>setTimeout(r,0))}
+   await entry(f)
+  }
+  if(!tt)await entry({path:'luna.json',load:async()=>utf(JSON.stringify({format:2,created:new Date(),files:manifest}))});
+  const start=off,count=manifest.length;
+  await put(new Uint8Array(await new Blob(central).arrayBuffer()));
+  const len=off-start;
+  if(start>=4294967295||count>=65535){
+   const z=off;
+   await put(hdr(56,[0,0x06064b50],[4,44,8],[12,45,2],[14,45,2],[24,count,8],[32,count,8],[40,len,8],[48,start,8]));
+   await put(hdr(20,[0,0x07064b50],[8,z,8],[16,1]))
+  }
+  await put(hdr(22,[0,0x06054b50],[8,Math.min(count,65535),2],[10,Math.min(count,65535),2],[12,len],[16,Math.min(start,4294967295)]));
+  if(stream)await stream.close();else saveBlob(new Blob(chunks,{type:'application/zip'}),filename)
+ }catch(e){if(stream)await stream.abort().catch(()=>{});throw e}
+}
+
+const size=n=>n>=1073741824?(n/1073741824).toFixed(2)+' GB':n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.ceil(n/1024)+' KB':n+' B';
+const tips={
+ '单选助手脚本':['酒馆助手 · 全局脚本','按酒馆里的顺序显示。勾选可单独搬走，恢复会跳过同 ID，新增脚本默认关闭。卡内和预设内脚本请带原卡或预设。'],
+ '单选插件资料':['插件数据与脚本','按插件拆出 settings.json 中对应的整组配置。选一个会取消整份设置。恢复选 2 会替换该插件的同组配置，其他插件不受影响。'],
+ '已拆分设置':['已拆分的配置','来源包中已保存的设置片段。恢复时可能覆盖对应配置。'],
+ '角色卡与立绘':['角色卡与立绘','选角色卡会带上同名聊天和立绘。外部世界书、附件和群聊需另选。'],
+ '个人聊天':['一对一聊天','按角色文件夹找聊天。新酒馆没有相应角色时，请一起选角色卡。'],
+ '群组':['群组成员与设置','群组成员名单和配置。搬群聊还要选群聊记录、成员角色卡。'],
+ '群聊记录':['群聊记录','群聊里的消息。请与群组设置一起带走。'],
+ '世界书':['世界书','独立保存的世界观和词条。角色卡里的内嵌内容随角色卡走。'],
+ '单选用户人设':['我的人设与头像','勾选时一起带走名字、简介和匹配的头像。只挑其中几位请先清空自选。恢复时选 2，按头像文件名合并。'],
+ '用户头像':['未绑定头像','只包含头像图片。想带名字和介绍，请选我的人设或整份设置。'],
+ '主题美化':['主题美化','已保存的主题及其 CSS。未另存的当前样式需要整份设置，外链图片和字体不会下载。'],
+ '背景':['聊天背景','酒馆本地背景图，不包括主题里的网络图片。'],
+ '界面布局':['面板位置','浮动面板的大小和位置。换屏幕时可不带。'],
+ '预设与提示词':['模型预设与提示词','包含不同模型的生成参数、上下文模板、系统提示词和推理格式。可搜索文件夹或预设名。'],
+ '单选全局正则':['全局正则','处理消息文字的规则。卡内与预设内的正则随对应文件走。单选会取消整份设置，恢复时选 2 合并。'],
+ '快速回复':['快速回复','快捷按钮和命令集。按钮启用状态可能保存在整份设置里。'],
+ '个人扩展':['个人插件','账号内安装的插件。已识别的配置会按联选开关一起选，其他请选整份设置。'],
+ '全局扩展':['全局插件','插件名称来自 manifest.json。勾选插件可联选已识别的配置。其余偏好请带整份设置，浏览器存档需另导出。'],
+ '整份设置（含插件配置）':['整份酒馆设置','含人设、全局正则、当前美化和许多插件偏好。恢复选 2 会替换新酒馆的整份设置。'],
+ '图片、附件与工作流':['图片和聊天附件','内层 user 文件夹。含生成的图片、文件和工作流，聊天里可能引用它们。'],
+ '素材':['素材库','本地安装的附加素材。'],
+ '向量库':['向量检索数据','用于检索聊天和文档的索引。重新建立可能消耗时间或接口额度。'],
+ '其他用户资料':['其他文件','包含统计信息、图片信息、日志和未识别的用户资料，日常备份默认保留。'],
+ '空文件夹':['空文件夹','里面目前没有文件。保留这些目录方便与原酒馆逐个对照。'],
+ '历史备份':['历史备份','旧版聊天和设置等历史副本。想找回以前的版本时有用，可能比较大。'],
+ '缩略图':['缩略图缓存','头像和背景的小预览图。通常可以重新生成，不影响原图。'],
+ 'API 密钥':['接口密钥','包含私人凭据。ZIP 没有密码，建议到新酒馆重新填写。'],
+ '服务端插件':['服务端插件','能在电脑上运行代码。请确认来源可信，恢复后可能需要重新安装依赖。'],
+ '服务器配置':['服务器配置','端口、网络和访问设置。只供对照，恢复工具不会自动覆盖。']
+};
+const names={'settings.json':'整份设置','secrets.json':'接口密钥','backups':'所有历史副本','thumbnails':'全部预览图','stats.json':'使用统计','content.log':'内容安装日志','image-metadata.json':'图片信息','config.yaml':'服务器配置'};
+const css=`
+:host{all:initial}*{box-sizing:border-box}dialog{border:0;padding:0;width:min(930px,96vw);max-width:none;max-height:none;color:#253c39;background:#faf8f3;border-radius:20px;box-shadow:0 25px 100px #102c2f40;font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}dialog::backdrop{background:#10272899}
+article{height:min(830px,92dvh);display:flex;flex-direction:column}header,footer,.tools,.row,.info,.tabs,.brand{display:flex;gap:10px;align-items:center}header .brand{margin-right:auto}header,footer{padding:16px 24px;justify-content:space-between}header{background:#183e3a;color:#fffaf0}svg{width:38px;color:#efcda2}h1,h2,p{margin:0}h1{font-size:20px;letter-spacing:1px}h2{font-size:17px}header small{color:#ebd2af;font:12px Georgia;letter-spacing:2px}
+button,input,select{font:inherit;color:inherit}button,select{border:1px solid #d8ded5;background:#fffefa;border-radius:9px;cursor:pointer;padding:7px 12px}button:hover{border-color:#628e81}button:disabled{opacity:.5;cursor:default}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #cb904e}header button{background:transparent;border-color:#ffffff44}
+.tools,.tabs{padding:12px 22px;flex-wrap:wrap;gap:6px}.tabs{padding-top:0;border-bottom:1px solid #dedfd6}.tabs input{min-width:100px;flex:1;padding:8px 12px;border:1px solid #d8ded5;border-radius:9px;background:white}button.on,.go{background:#22594f;color:white;border-color:#22594f}.go{font-weight:600;padding:11px 18px;flex:none}.tools label{margin-left:auto;font-size:13px}
+main{display:grid;grid-template-columns:215px 1fr;min-height:0;flex:1}nav{overflow:auto;background:#f0f0e8;padding:10px}nav button{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;border:0;background:transparent;padding:10px}nav button:hover{background:#dce8e1;color:#163d36}nav small{font-size:12px;color:inherit}section{min-width:0;display:flex;flex-direction:column}aside{padding:13px 20px;border-bottom:1px solid #e3e2da}p,small{color:#596c65;font-size:13px}aside p{margin:4px 0}.info{justify-content:space-between;flex-wrap:wrap}.info button{font-size:13px;padding:4px 10px}
+.list{overflow:auto;flex:1;padding:0 20px 16px}.row{border-bottom:1px solid #e4e5df;padding:12px 5px;cursor:pointer}.row:hover{background:#edf3ec}.row:has(:checked) b{color:#186452}.row span{flex:1;min-width:0;overflow-wrap:anywhere}.row small{display:block;font-size:12px}.row b{font-weight:500}.row em{font:12px system-ui;color:#546963;white-space:nowrap}
+input[type=checkbox]{width:18px;height:18px;vertical-align:middle;flex:none;accent-color:#216456;cursor:pointer}.note{padding:11px 2px;overflow-wrap:anywhere;border-bottom:1px solid #e4e5df}footer{border-top:1px solid #d8ded4;background:#f2f1e9}footer strong{font-size:16px}output{display:block;color:#834928;font-size:12px;overflow-wrap:anywhere}.mobile{display:none}.more{width:100%;margin-top:10px}
+@media(max-width:690px){dialog{width:100vw;border-radius:0}article{height:100dvh}header,footer,.tools,.tabs,aside{padding:9px 12px}.tools,.tabs{font-size:12px}.tools button,.tabs button{padding:6px 8px}.tools label{margin-left:0}.tabs input{flex-basis:100%}nav{display:none}main{display:flex;flex-direction:column}section{min-height:0;flex:1}.mobile{display:block;width:100%;margin-bottom:7px}aside h2{display:none}.list{padding:0 12px 12px}header small{display:none}h1{font-size:17px}.row{padding:10px 0}footer strong{font-size:14px}svg{width:26px}}
+dialog{overflow:hidden;max-height:96dvh}article{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;overflow:hidden}
+main{grid-template-columns:208px minmax(0,1fr);grid-template-rows:minmax(0,1fr);overflow:hidden}
+nav,section,.list{min-height:0;min-width:0}section{overflow:hidden}nav,.list{overscroll-behavior:contain;scrollbar-width:thin}
+aside,footer{flex:none}aside{max-height:45%;overflow:auto}footer{position:static;min-width:0}footer>div{min-width:0}output{max-height:3em;overflow:auto}
+.row{cursor:auto;gap:8px}.pick{display:flex;gap:10px;align-items:center;cursor:pointer;min-width:0;flex:1}.see{font-size:12px;border-color:#ccdbd2;color:#21554f;padding:6px 10px}
+.peek{width:min(600px,94vw);height:auto;max-height:86dvh;overflow:auto}.peek header{position:sticky;top:0;z-index:1}.peek h2{overflow-wrap:anywhere}.peek>div{padding:20px;overflow-wrap:anywhere}.peek img{display:block;max-width:100%;max-height:46dvh;border-radius:10px;margin:15px auto}.peek pre{white-space:pre-wrap;font:14px/1.8 system-ui;overflow-wrap:anywhere}.peek button{margin:3px;flex:none}
+@media(max-width:690px){dialog{max-height:100dvh}main{display:flex}article{height:100dvh}header{gap:5px}header button{font-size:12px;padding:6px}h1{font-size:15px;letter-spacing:0}.tools,.tabs{padding:6px 9px}.brand svg{display:none}.row{gap:4px}.pick{gap:4px}.row small{font-size:11px}.row em{font-size:11px}.go{font-size:13px;padding:10px}.list{padding-inline:8px}}
+@media(max-height:600px){.tools{max-height:62px;overflow:auto}.tabs,.tools,header,footer,aside{padding-block:4px}aside p{display:none}.tabs input{flex-basis:135px}.mobile{margin-bottom:2px}.brand svg,header small{display:none}}
+
+#jumpPeople,#jumpScripts{color:#1f584d;background:#e4eee7;border:1px solid #c4d9ce;font-weight:600}
+.tools{gap:5px;padding:9px 17px}.tools button{padding:6px 9px;font-size:13px}
+.row.person{padding:13px 6px}.face{width:58px;height:66px;flex:none;border-radius:15px;background:#e8e6dc;color:#6c6758;display:grid;place-items:center;font:24px Georgia,serif;overflow:hidden}
+.pick .face{flex:0 0 58px}.face img{width:100%;height:100%;object-fit:cover;min-height:0}
+.person b{font-size:16px}.row .bio{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;font-size:13px;color:#5b6d68;margin-top:4px}
+.row .missing{color:#99512f}.row .flag{font-size:12px;color:#36725d}.row .inactive{color:#867765}
+.reader{width:min(825px,96vw);max-height:89dvh;overflow:hidden}
+.reader .readerBody{display:flex;align-items:flex-start;gap:20px;max-height:calc(89dvh - 85px);overflow:auto}
+.reader .readerBody>img{width:29%;max-height:55dvh;margin:0;object-fit:contain;border-radius:13px}
+.readpane{min-width:0;flex:1}.readpane pre{max-height:52dvh;overflow:auto;overscroll-behavior:contain;line-height:1.9;font-size:15px;margin-bottom:0;padding:0 7px 12px 0}
+.chapters{display:flex;gap:3px;align-items:center;margin-bottom:6px;flex-wrap:wrap}.chapters select{min-width:98px;flex:1;padding:8px 5px}.chapters button{margin:0;padding:7px 10px}
+.reader header h2{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+@media(max-width:690px){.tools{max-height:105px;overflow-y:auto;padding:6px 9px}.tools button{font-size:12px;padding:6px}.pick .face{flex-basis:43px;height:52px;border-radius:10px}.row.person{padding-inline:0}.row.person em{display:none}.row.person .pick{gap:7px}.person b{font-size:14px}.row .bio{font-size:12px}.reader .readerBody{display:block;padding:12px}.reader .readerBody>img{max-height:22dvh;margin:0 auto 12px;width:auto}.readpane pre{font-size:14px;max-height:43dvh}.chapters button{padding:6px}.chapters select{font-size:13px}}
+@media(max-height:570px){.tools{max-height:58px}.reader .readerBody>img{max-height:14dvh}.readpane pre{max-height:36dvh}}
+.check{width:min(700px,95vw);overflow:auto}.check>div{padding:17px 22px}.check select{width:100%;margin:10px 0 4px}.check p{margin:8px 0}.check .audit{padding:10px 14px;background:#edf1e9;max-height:31dvh;overflow:auto;border-radius:10px;line-height:1.85}.check .go{width:100%;margin-top:10px}.check output{max-height:none}.check header{position:sticky;top:0}
+@media(max-width:690px){.brand h1{font-size:13px}.tools{max-height:108px}.check>div{padding:12px}.check select{font-size:13px}}
+`;
+function el(tag,t=''){const x=document.createElement(tag);x.textContent=t;return x}
+function openPack(source,ctx){
+ const host=el('div');document.body.append(host);const root=host.attachShadow({mode:'open'});
+ root.innerHTML=`<style>${css}</style><dialog><article>
+ <header><div class="brand"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="12" width="34" height="23" rx="5"/><path d="M14 12V8q0-3 3-3h6q3 0 3 3v4M10 12v23M30 12v23M16 23h8"/></svg><div><h1>月台 · ${ctx.tt?"迁往 TauriTavern":"迁往 SillyTavern" }</h1><small>LUNA PACK　/　1.5</small></div></div><button id="extras">${offline?'换备份':'浏览器存档'}</button><button id="rescan">重新扫描</button><button id="close">关闭</button></header>
+ <div class="tools"><button id="jumpPeople">我的人设</button><button id="jumpScripts">酒馆助手脚本</button><button data-p="daily">日常备份</button><button data-p="history">带历史搬家</button><button data-p="cards">角色与聊天</button><button data-p="person">仅个人资料</button><button data-p="theme">主题与背景</button><button data-p="plugins">插件与存档</button><button data-p="none">清空自选</button><label><input id="auto" type="checkbox" checked>联选聊天和配置</label></div>
+ <div class="tabs"><input type="search" placeholder="搜角色、插件、预设或路径" aria-label="搜索全部资料"><button data-tab="all">全部资料</button><button data-tab="yes">已选</button><button data-tab="no">未选</button><button data-tab="why">跳过原因</button></div>
+ <main><nav></nav><section><aside><select class="mobile" aria-label="选择分类"></select><div class="info"><h2></h2><div id="actions"><button id="add">全选本组</button> <button id="remove">取消本组</button></div></div><p></p></aside><div class="list"></div></section></main>
+ <footer><div><strong></strong><output aria-live="polite"></output></div><button class="go">核对迁移 →</button></footer></article></dialog>`;
+ const $=q=>root.querySelector(q),all=q=>[...root.querySelectorAll(q)],d=$('dialog'),q=$('[type=search]'),list=$('.list'),go=$('.go'),msg=$('output'),menu=$('select');
+ d.onclose=()=>host.remove();$('#extras').onclick=()=>{if(offline)d.close();else snapshots(root)};$('#close').onclick=()=>d.close();d.showModal();
+ const faces=portraits(d);
+ let items=[],skipped=[],sel=new Set(),tab='all',group='',busy=false,mode='',limit=100,rows=[],index=new Map();
+ const title=g=>tips[g]?.[0]||g,part=a=>a.g.startsWith('单选'),whole=a=>a.g==='整份设置（含插件配置）',has=a=>sel.has(a.id);
+ const normal=a=>!a.risk&&(!part(a)||a.saved);
+ const helper=a=>a.plugin==='JS-Slash-Runner';
+ function payload(){
+  const out=items.filter(has),full=out.some(whole);
+  for(const a of items)if(a.avatar&&(full||has(a)))out.push(a.avatar);
+  return out
+ }
+ function jump(g){
+  if(!items.some(a=>a.g===g)){
+   msg.textContent=busy?'还在扫描，请稍等。':g===people?'没有人设记录。请检查来源中的 settings.json，单独的头像请看未绑定头像。':'没有找到全局脚本。请打开含 settings.json 的备份，卡内脚本要随卡查看。';return
+  }
+  tab='all';group=g;q.value='';limit=100;draw();
+  $('nav').querySelector('button.on')?.scrollIntoView({block:'nearest'});
+  msg.textContent='这里只切换视图，不改变原勾选。只带几项请先清空自选。'
+ }
+ $('#jumpPeople').onclick=()=>jump(people);$('#jumpScripts').onclick=()=>jump(scripts);
+ const totals=a=>size(a.reduce((n,x)=>n+x.size,0));
+ function choose(a,v){
+  if(!v){sel.delete(a.id);return}
+  if(part(a)||whole(a))for(const b of items)if(part(a)?whole(b):part(b))sel.delete(b.id);
+  if(a.g===scripts||helper(a))for(const b of items)if(a.g===scripts?helper(b):b.g===scripts)sel.delete(b.id);
+  sel.add(a.id);
+  if($('#auto').checked&&['全局扩展','个人扩展'].includes(a.g)&&!items.some(b=>whole(b)&&has(b))){
+   for(const b of items)if(b.plugin&&b.plugin.toLowerCase()===a.n.toLowerCase()&&!(helper(b)&&items.some(x=>x.g===scripts&&has(x))))sel.add(b.id)
+  }
+  if($('#auto').checked&&a.link){
+   for(const b of index.get(a.link)||[])if(a.g==='角色卡与立绘'&&['个人聊天','角色卡与立绘'].includes(b.g)||a.g==='单选用户人设'&&b.g==='用户头像')sel.add(b.id)
+  }
+ }
+ function preset(m){
+  mode=m;tab='all';q.value='';group='';limit=100;
+  sel=new Set(items.filter(a=>m==='daily'?normal(a):m==='history'?normal(a)||['历史备份','缩略图'].includes(a.g):m==='plugins'?['全局扩展','个人扩展',subGroup,'预设与提示词','已拆分设置'].includes(a.g):m==='person'?[people,'用户头像'].includes(a.g):m==='cards'?['角色卡与立绘','个人聊天'].includes(a.g):m==='theme'?['主题美化','背景','界面布局'].includes(a.g):false).map(a=>a.id));
+  if(m==='daily'||m==='history'||m==='cards'||m==='none')group='角色卡与立绘';if(m==='plugins')group=subGroup;if(m==='person')group=people;if(m==='theme')group='主题美化';
+  msg.textContent=({person:'只选人设和头像。合并到现有酒馆时需要目标设置。',plugins:'含前端插件、识别到的插件配置和模型预设。浏览器存档、卡内脚本、接口密钥文件需另带。',daily:'按来源勾选常用资料。设置可能含密钥，浏览器存档需另导出。',history:'日常资料加历史和缩略图。密钥及服务端项目仍需单选。',cards:'已选所有角色与一对一聊天。只想带一张卡，请先清空自选。',theme:'已选保存的主题、背景与面板位置。',none:'从左侧或下拉菜单选分类，再勾需要的项目。'})[m];draw()
+ }
+ function change(batch,on){
+  const old=items.some(a=>whole(a)&&has(a)),before=sel.size;
+  if(on&&batch.some(a=>part(a))&&old&&!confirm('单选会取消整份设置，未选的人设、正则和插件配置不会随整份设置带走。继续？')){draw(true);return}
+  if(on&&batch.some(a=>a.g===scripts)&&items.some(a=>helper(a)&&has(a))&&!confirm('改为只带选中的脚本？整组酒馆助手设置将取消。')){draw(true);return}
+  batch.forEach(a=>choose(a,on));mode='';
+  msg.textContent=old&&!items.some(a=>whole(a)&&has(a))&&on?'已切换为单独导出，整份设置已取消。':on&&batch.some(whole)?'整份设置含插件资料、人设与正则，恢复时可能覆盖原设置。':on?'新增 '+(sel.size-before)+' 项，含联选项。可点「已选」复核。':'取消本项会保留此前联选的其他资料。';
+  draw(true)
+ }
+ function draw(keep=false){
+  const y=keep?list.scrollTop:0,ny=$('nav').scrollTop;
+  const term=q.value.toLowerCase().trim(),chosen=items.filter(has),full=chosen.some(whole);
+  const covered=a=>full&&part(a)||a.g===scripts&&chosen.some(helper);
+  const visible=items.filter(a=>(tab==='all'||tab==='yes'&&(has(a)||covered(a))||tab==='no'&&!has(a)&&!covered(a))&&a.search.includes(term));
+  const map=new Map();for(const a of visible){if(!map.has(a.g))map.set(a.g,[]);map.get(a.g).push(a)}
+  if(!map.has(group))group=map.keys().next().value||'';
+  $('nav').replaceChildren();menu.replaceChildren();list.replaceChildren();
+  for(const [g,arr] of map){
+   const num=covered(arr[0])?'已包含':arr.filter(has).length+'/'+arr.length;
+   const btn=el('button',title(g));btn.append(el('small',num));btn.classList.toggle('on',g===group);
+   btn.onclick=()=>{group=g;limit=100;draw()};$('nav').append(btn);
+   const opt=el('option',title(g)+'  '+num);opt.value=g;menu.append(opt)
+  }
+  menu.value=group;menu.hidden=!group;menu.style.display=group?'':'none';$('nav').scrollTop=ny;
+  rows=map.get(group)||[];
+  all('[data-tab]').forEach(b=>b.classList.toggle('on',tab===b.dataset.tab));
+  all('[data-p]').forEach(b=>b.classList.toggle('on',mode===b.dataset.p));
+  $('strong').textContent='已选 '+chosen.length+' 项  ·  '+totals(payload());
+  go.disabled=busy||!chosen.length;$('#rescan').disabled=busy;
+  $('#actions').hidden=!rows.length;
+  $('h2').textContent=group?title(group)+' · '+size(rows.reduce((n,a)=>n+a.size+(a.avatar?.size||0),0)):tab==='why'?'备份范围与跳过原因':busy?'正在扫描…':'没有符合条件的资料';
+  $('p').textContent=group?(tips[group]?.[1]||'')+(term?'  批量操作仅影响本组搜索结果。':''):tab==='why'?'保留 data/default-user 原路径。选项数量与实际文件数可能不同。':'';
+  if(tab==='why'){
+   const note=t=>{const n=el('div',t);n.className='note';list.append(n)};
+   note('空目录会写入 ZIP。当前选中 '+chosen.filter(a=>a.g==='空文件夹').length+' 个。');
+   if(full)note('可单选的插件配置、人设与全局正则已包含在整份设置里，无需重复勾选。');
+   for(const g of new Set(items.filter(a=>!has(a)&&!covered(a)).map(a=>a.g))){
+    const omitted=items.filter(a=>a.g===g&&!has(a));note('未选 · '+title(g)+'　'+omitted.length+' 项 / '+totals(omitted)+'　'+(tips[g]?.[1]||''))
+   }
+   note('自动排除 '+skipped.length+' 条路径。浏览器存储和其他账号不在扫描范围内。');
+   for(const p of skipped)if(p.toLowerCase().includes(term))note((p.endsWith('/.git')?'版本记录，更新插件时可能需重装':p.endsWith('/luna-pack')||p==='plugins/luna-pack.mjs'?'备份工具自身':/secrets\.json|\.env/i.test(p)?'额外的敏感文件':'链接、特殊文件或不兼容路径')+' · '+p)
+  }
+  faces.reset();
+  for(const a of rows.slice(0,limit)){
+   const wrap=el('div'),l=el('label'),c=el('input'),s=el('span');c.type='checkbox';c.checked=has(a);wrap.className='row';l.className='pick';
+   const name=Object.hasOwn(names,a.n)&&!part(a)&&!['个人扩展','全局扩展'].includes(a.g)?names[a.n]:a.n;
+   const match=a.display&&items.find(x=>x.g===subGroup&&x.plugin&&x.plugin.toLowerCase()===a.n.toLowerCase());
+   let face;
+   if(a.g===people){
+    wrap.classList.add('person');face=el('span',a.personName?.slice(0,1)||'◌');face.className='face';
+    const line=el('small',a.bio||'暂无简介');line.className='bio';
+    s.append(el('b',a.personName),line);
+    if(!a.avatar){const m=el('small','未找到头像 · 保留文字人设');m.className='missing';s.append(m)}
+    if(covered(a))s.append(el('small','已随整份设置包含'))
+   }else if(a.g===scripts){
+    const tag=el('small',[a.legacy?'旧版存档':'全局脚本',a.folder,a.status,covered(a)?'已包含':''].filter(Boolean).join(' · '));
+    tag.className=a.status==='已开启'?'flag':'inactive';s.append(el('b',a.scriptName),tag)
+   }else s.append(el('b',a.display||name),el('small',(part(a)&&full?'整份设置已包含 · ':a.risk?'额外项目 · ':'')+a.location+(a.count>1?' · '+a.count+' 个文件':'')));
+   if(match)s.append(el('small',full||has(match)?'✓ 已含关联配置':'另有配置可选 · '+match.n));
+   if(a.g===subGroup)s.append(el('small',a.plugin?'关联插件　'+a.plugin:'整组恢复'));
+   c.onchange=()=>change([a],c.checked);l.append(c);if(face)l.append(face);l.append(s,el('em',a.g==='空文件夹'?'空目录':size(a.size+(a.avatar?.size||0))));wrap.append(l);
+   const see=el('button',a.g===people?'详情':a.g===scripts?'说明':a.g==='角色卡与立绘'&&!a.n.endsWith('/')&&/\.(png|json)$/i.test(a.n)?'开场白':a.preview||a.summary&&a.plugin==='JS-Slash-Runner'?'预览':'说明');see.onclick=()=>preview(root,a);see.className='see';wrap.append(see);list.append(wrap);if(face)faces.watch(face,a.avatar)
+  }
+  if(rows.length>limit){const more=el('button','继续显示 · 还有 '+(rows.length-limit)+' 项');more.className='more';more.onclick=()=>{limit+=100;draw(true)};list.append(more)}
+  list.scrollTop=y
+ }
+ menu.onchange=()=>{group=menu.value;limit=100;draw()};
+ $('#add').onclick=()=>change(rows,true);$('#remove').onclick=()=>change(rows,false);
+ all('[data-p]').forEach(b=>b.onclick=()=>preset(b.dataset.p));
+ all('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;limit=100;q.value='';draw()});
+ q.oninput=()=>{limit=100;group='';if(tab==='why')tab='all';draw()};
+ async function refresh(){
+  busy=true;items=[];skipped=[];sel.clear();index.clear();msg.textContent='正在清点文件，请稍等…';draw();
+  try{const r=offline?await source():await post('list');items=r.items;skipped=r.skipped;
+   const avatars=new Map(items.filter(a=>a.g==='用户头像').map(a=>[a.n,a]));
+   for(const a of items)if(a.g===people){
+    a.avatar=avatars.get(a.link);if(a.avatar)a.avatar.paired=true
+   }
+   items=items.filter(a=>!a.paired);
+   const order=Object.keys(tips);
+   items.sort((a,b)=>order.indexOf(a.g)-order.indexOf(b.g)||a.n.localeCompare(b.n,'zh-CN',{numeric:true}));
+   for(const a of items){a.search=[a.n,a.personName,a.bio,a.folder,a.scriptName,a.display,a.summary,a.location,a.g,title(a.g),a.plugin].join(' ').toLowerCase();const k=a.g==='用户头像'?a.n:a.link;if(k){if(!index.has(k))index.set(k,[]);index.get(k).push(a)}}
+   preset(ctx.base?'none':'daily');
+   if(offline&&!items.some(whole))msg.textContent='未发现整份设置。请选择所需资料，只有来源包中已有的内容可带走。';
+   if(!ctx.base&&offline&&items.some(a=>a.g==='已拆分设置')&&!items.some(whole)){items.filter(a=>a.g==='已拆分设置').forEach(a=>sel.add(a.id));msg.textContent='已包含原包中的设置片段，请复核后导出。'}
+  }catch(e){msg.textContent=e.name==="AbortError"?"已取消保存":e.message}finally{busy=false;draw()}
+ }
+ $('#rescan').onclick=()=>{if(!sel.size||confirm('重新扫描会重置当前选择，继续吗？'))refresh()};
+ go.onclick=async()=>{
+  const chosen=payload(),extra=[...new Set(chosen.filter(a=>a.risk||whole(a)||a.g===scripts||a.g===subGroup).map(a=>title(a.g)))];
+  if(chosen.some(whole)&&chosen.some(a=>a.g==='已拆分设置')){msg.textContent='请在整份设置和已拆分的配置间二选一。';return}
+  await review(root,chosen,ctx,skipped)
+ };
+ refresh()
+}
+
+function restoreScript(settings,part){
+ const {legacy,value,parents=[]}=part;
+ const v=legacy?value.value:value;
+ if(!v||typeof v.name!=='string'||typeof v.content!=='string'||!Array.isArray(parents))throw Error('脚本片段无效');
+ const ext=settings.extension_settings??={};
+ const owner=ext[legacy?'TavernHelper':'tavern_helper']??={};
+ const script=owner.script??={};
+ let list=script[legacy?'scriptsRepository':'scripts']??=[];
+ const inner=x=>legacy?x.value:x;
+ function existing(nodes){
+  return nodes.some(x=>{
+   const item=inner(x);if(!item)return false;
+   if(Array.isArray(item.scripts))return existing(item.scripts);
+   return v.id?item.id===v.id:item.name===v.name&&item.content===v.content
+  })
+ }
+ if(existing(list))return false;
+ for(const parent of parents){
+  let dir=list.map(inner).find(x=>x&&Array.isArray(x.scripts)&&(parent.id?x.id===parent.id:x.name===parent.name));
+  if(!dir){
+   dir={...parent,type:'folder',scripts:[]};
+   list.push(legacy?{type:'folder',value:dir}:dir)
+  }
+  list=dir.scripts
+ }
+ v.enabled=false;
+ list.push(value);return true
+}
+
+const settingsPath=userRoot+'settings.json',ttExt='extensions/third-party/',norm=p=>p.normalize('NFC').toLowerCase();
+const jsonFile=async f=>JSON.parse(dec.decode(await f.load()).replace(/^\uFEFF/,''));
+function converted(f,path){return {...f,path}}
+function virtual(path,obj){const b=utf(JSON.stringify(obj,null,2));return {path,size:b.length,load:async()=>b}}
+function safePath(p){
+ return p.length<4096&&!p.split('/').some(s=>!s||s==='.'||s==='..'||/[\\:\x00-\x1f<>?"*|]|[. ]$|^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(s))
+}
+async function destination(file,tt){
+ const entries=(await unzip(file)).filter(f=>!f.directory&&!/(^|\/)(__MACOSX|\.DS_Store)(\/|$)/.test(f.name));
+ for(const f of entries)f.name=f.name.replace(/\\/g,'/').replace(/^(\.\/)+/,'');
+ const matches=entries.filter(f=>/(^|\/)default-user\/settings\.json$/.test(f.name));
+ if(matches.length!==1)throw Error('目标缺少唯一的 default-user/settings.json。请重新导出目标酒馆完整 ZIP，不要选单项包。');
+ const start=matches[0].name.slice(0,-'default-user/settings.json'.length);
+ const outer=start.endsWith('data/')?start.slice(0,-5):start;
+ const files=new Map();
+ for(const f of entries){
+  let p=f.name;if(!safePath(p))throw Error('目标包包含不兼容路径：'+p);
+  if(p.startsWith(start+'default-user/'))p='data/'+p.slice(start.length);
+  else if(p.startsWith(start+ttExt))p=publicRoot+p.slice((start+ttExt).length);
+  else if(p.startsWith(outer+publicRoot))p=p.slice(outer.length);
+  else if(p.startsWith(start+'_tauritavern/')&&tt)p=p.slice(start.length);
+  else if(!tt&&p.startsWith(outer+'plugins/'))p=p.slice(outer.length);
+  else if(p===outer+'luna.json'||p===outer+'config.yaml')continue;
+  else if(tt&&p.startsWith(start)&&!p.slice(start.length).includes('/')&&!p.endsWith('luna.json'))p=p.slice(start.length);
+  else throw Error('目标有无法安全合并的路径：'+p+'。请使用目标应用导出的单账号完整包。');
+  if(files.has(norm(p)))throw Error('目标文件重名：'+p);
+  files.set(norm(p),converted(f,p))
+ }
+ const settings=await jsonFile(files.get(settingsPath));
+ if(!settings||Array.isArray(settings)||typeof settings!=='object')throw Error('无法识别目标设置');
+ return files
+}
+function portal(f,tt){
+ if(!tt)return f;
+ let p=f.path;
+ if(p.startsWith(userRoot))p=p.slice(5);
+ else if(p.startsWith(publicRoot))p=ttExt+p.slice(publicRoot.length);
+ else if(p.startsWith('parts/')||p.startsWith('plugins/')||p==='config.yaml')return null;
+ return converted(f,p)
+}
+const pathOf=(path)=>path.startsWith(userRoot)?path.slice(userRoot.length):path;
+const pictureRoot=userRoot+'User Avatars/';
+async function plan(chosen,ctx,policy,update){
+ const {tt,base}=ctx,merged=!!base,files=new Map(base||[]),notes=[],ids=new Set(),inputs=chosen.flatMap(x=>x.files),parts=[],skipped=new Set(),renames=new Map();
+ let added=0,changed=0,conflicts=0,dup=0,newScripts=0,newPeople=0,newRegex=0,fields=0;
+ const note=s=>{if(notes.length<160)notes.push(s)};
+ const keep=(p,why='同名，保留目标')=>{conflicts++;note(why+' · '+pathOf(p))};
+ const skip=f=>{skipped.add(f.path);note('不迁移 · '+pathOf(f.path))};
+ const lookup=p=>files.get(norm(p));
+ const same=async(a,b)=>a.size===b.size&&(await sha(await a.load()))===(await sha(await b.load()));
+ const put=(f,p=f.path)=>{if(!safePath(p.replace(/\/$/,'')))throw Error('不支持的路径 '+p);if(lookup(p))changed++;else added++;files.set(norm(p),converted(f,p))};
+ const reserved=new Set(inputs.map(f=>norm(f.path)));
+ function fresh(p,more=()=>false){
+  const dot=p.lastIndexOf('.'),stem=dot>p.lastIndexOf('/')?p.slice(0,dot):p,ext=p.slice(stem.length);
+  for(let n=1;n<10000;n++){
+   const name=stem+' (迁入'+(n===1?'':n)+')'+ext;
+   if(!lookup(name)&&!reserved.has(norm(name))&&!more(name)){reserved.add(norm(name));return name}
+  }
+  throw Error('无法为重名文件分配名称')
+ }
+ const full=inputs.find(f=>f.path===settingsPath);
+ if(merged&&full){
+  fragments(await jsonFile(full),(g,n,part)=>{if(g!==scripts)parts.push(part)});
+  note('以目标设置为底，提取来源人设、脚本、正则及已识别的插件配置。其他来源偏好不替换目标。')
+ }
+ for(const f of inputs)if(f.path.startsWith('parts/')&&(merged||tt))parts.push(await jsonFile(f));
+ if(tt&&!merged&&parts.length)throw Error('单选人设、脚本或正则需要目标 settings.json。请返回首页勾选保留目标资料，加入 iPhone 刚导出的 ZIP。全新迁移也可改选整份设置。');
+ const settings=merged&&parts.length?await jsonFile(lookup(settingsPath)):null;
+ const avatars=new Map(),usedAv=new Set();
+ if(settings)for(const dict of [settings.power_user?.personas,settings.power_user?.persona_descriptions])for(const k of Object.keys(dict||{}))usedAv.add(norm(k));
+ const owner=new Map(),cardRoot=userRoot+'characters/',chatRoot=userRoot+'chats/';
+ for(const f of inputs)if(merged&&f.path.startsWith(cardRoot)&&/^[^/]+\.png$/i.test(f.path.slice(cardRoot.length))){
+  const p=f.path,old=lookup(p);if(!old)continue;
+  if(await same(old,f)){ids.add(f);dup++;continue}
+  const orig=p.slice(cardRoot.length,-4);
+  if(policy==='both'){
+   const dest=fresh(p,name=>[...files.keys(),...reserved].some(k=>k.startsWith(norm(chatRoot+name.slice(cardRoot.length,-4)+'/'))||k.startsWith(norm(name.slice(0,-4)+'/'))));
+   owner.set(orig,dest.slice(cardRoot.length,-4));renames.set(p,dest);keep(p,'另存角色及关联聊天 → '+pathOf(dest))
+  }else{owner.set(orig,null);keep(p,'保留目标角色，跳过来源同名卡、立绘与对应聊天');ids.add(f)}
+ }
+ const extNames=new Set(),blocked=new Set();
+ function packageDir(p){
+  for(const root of [publicRoot,userRoot+'extensions/','plugins/'])if(p.startsWith(root))return norm(root+p.slice(root.length).split('/')[0]+'/');
+  return ''
+ }
+ if(merged)for(const f of base.values()){const dir=packageDir(f.path);if(dir)extNames.add(dir)}
+ const images=new Map(inputs.filter(f=>f.path.startsWith(pictureRoot)).map(f=>[f.path.slice(pictureRoot.length),f]));
+ const isUnsafe=k=>typeof k!=='string'||!k||['__proto__','constructor','prototype'].includes(k)||k.includes('/')||!safePath(k);
+ if(settings)for(const part of parts)if(part.key==='persona'){
+  const i=part.i;if(isUnsafe(i))throw Error('无法识别人设头像名');
+  const pic=images.get(i),old=lookup(pictureRoot+i),u=settings.power_user??={};
+  let name=i;
+  if(usedAv.has(norm(i))||old){
+   if(u.personas?.[i]===part.value&&JSON.stringify(u.persona_descriptions?.[i])===JSON.stringify(part.description)&&(!pic||old&&await same(old,pic))){dup++;if(pic)ids.add(pic);continue}
+   if(policy==='keep'||!pic){keep(pictureRoot+i,'保留目标人设和头像');if(pic)ids.add(pic);continue}
+   name=fresh(pictureRoot+i,x=>usedAv.has(norm(x.slice(pictureRoot.length)))).slice(pictureRoot.length);
+   keep(pictureRoot+i,'人设与头像一起另存为 '+name)
+  }
+  if(pic){put(pic,pictureRoot+name);ids.add(pic)}else note('缺少人设头像 · '+i);
+  usedAv.add(norm(name));(u.personas??={})[name]=part.value;
+  if(part.description!==undefined)(u.persona_descriptions??={})[name]=part.description;
+  newPeople++
+ }
+ if(settings){
+  const ex=settings.extension_settings??={};
+  function scriptPart(part){if(restoreScript(settings,part))newScripts++;else keep('酒馆助手 · 同 ID 脚本')}
+  for(const part of parts){
+   if(part.key==='persona')continue;
+   if(part.key==='helperScript'){scriptPart(part);continue}
+   if(part.key==='regex'){
+    const arr=ex[Array.isArray(ex.regex)?'regex':Array.isArray(ex.regex_scripts)?'regex_scripts':part.regexKey==='regex_scripts'?'regex_scripts':'regex']??=[];
+    const val=part.value;
+    if(arr.some(r=>val.id&&r.id===val.id||val.scriptName&&r.scriptName===val.scriptName))keep('同名或同 ID 正则');
+    else{arr.push(val);newRegex++}
+   }else if(part.key==='extension'){
+    for(const [key,value] of Object.entries(part.value)){
+     if(!stores.some(t=>t[2].includes(key)))throw Error('不支持的配置片段');
+     if(['tavern_helper','TavernHelper'].includes(key)){
+      splitScripts({[key]:value},(g,n,x)=>scriptPart(x));continue
+     }
+     if(!Object.hasOwn(ex,key)){ex[key]=value;fields++}
+     else keep(key,'保留目标插件配置')
+    }
+   }else throw Error('未识别的设置片段，请返回检查来源')
+  }
+  if(newPeople+newRegex+newScripts+fields>0)put(virtual(settingsPath,settings))
+ }
+ let checked=0;
+ for(const f of inputs){
+  if(++checked%60===0)update('核对文件 '+checked+' / '+inputs.length);
+  if(ids.has(f)||merged&&(f.path===settingsPath||f.path.startsWith('parts/')))continue;
+  if(!portal(f,tt)||merged&&['config.yaml',userRoot+'secrets.json'].includes(f.path)){skip(f);continue}
+  let p=renames.get(f.path)||f.path;
+  if(merged){
+   const dir=packageDir(p);
+   if(extNames.has(dir)){if(!blocked.has(dir)){blocked.add(dir);keep(dir,'目标已有此插件，整组保留')}continue}
+   for(const root of [cardRoot,chatRoot])if(p.startsWith(root)&&p.slice(root.length).includes('/')){
+    const key=p.slice(root.length).split('/')[0];
+    if(owner.has(key)){
+     const newKey=owner.get(key);
+     if(newKey===null){ids.add(f);break}
+     p=root+newKey+p.slice(root.length+key.length)
+    }
+   }
+   if(ids.has(f))continue;
+  }
+  const old=lookup(p);
+  if(old){
+   if(f.directory||await same(f,old)){dup++;continue}
+   if(merged&&policy==='both'&&p.startsWith(chatRoot)&&/\.jsonl$/i.test(p)){
+    const dest=fresh(p);keep(p,'聊天另存为 '+pathOf(dest));p=dest
+   }else{keep(p);continue}
+  }
+  put(f,p)
+ }
+ if(!merged&&tt&&!full)note('这是部分资料包，不带整份设置。目标已有同路径文件时，导入仍可能覆盖。');
+ if(tt&&!merged&&full)note('包含来源整份设置。仅用于空酒馆，导入会覆盖已有设置。');
+ if(newScripts)note('新补入的脚本默认关闭。请在目标酒馆确认后开启。');
+ if(merged&&base.has(userRoot+'secrets.json'))note('完整合并包保留目标原有密钥文件。请勿分享。');
+ const out=[...files.values()].map(f=>portal(f,tt)).filter(Boolean);
+ if(!out.length||!added&&!changed)throw Error('没有需要新增的内容。可能都已存在，或所选资料与目标格式不兼容。');
+ return {out,added,changed,dup,conflicts,notes,newPeople,newScripts,newRegex,fields,skips:skipped.size}
+}
+
+function review(root,chosen,ctx,omitted){
+ return new Promise(resolve=>{
+  const d=el('dialog'),bar=el('header'),close=el('button','返回调整'),body=el('div'),policy=el('select'),info=el('p'),logs=el('div'),go=el('button','保存新 ZIP'),result=el('output'),title=ctx.tt?'TauriTavern':'SillyTavern';
+  d.className='peek check';go.className='go';
+  bar.append(el('h2',title+' · '+(ctx.base?'合并核对':'单包核对')),close);
+  if(ctx.base){
+   body.append(el('p','以「'+ctx.name+'」为底，保留原设置、已有插件与原有记录。重名处理适用于角色卡、个人聊天及配对人设。其他冲突保留目标。'));
+   for(const [v,label] of [['keep','同名时保留目标'],['both','尽量保留两份 · 给迁入项改名']]){
+    const opt=el('option',label);opt.value=v;policy.append(opt)
+   }
+   body.append(policy,el('p','改名会同步调整关联聊天和头像文件名。群组、世界书及脚本里的引用不自动改写。'))
+  }else body.append(el('p','未提供目标备份。请只导入空酒馆，或先备份目标。'));
+  logs.className='audit';body.append(info,logs,el('p','请另存新文件。ZIP 未加密，可能包含密钥和脚本。'),result,go);
+  d.append(bar,body);root.append(d);d.showModal();close.onclick=()=>d.close();d.onclose=()=>{d.remove();resolve()};
+  let prepared,writing=false;d.oncancel=e=>{if(writing)e.preventDefault()};
+  async function refreshPlan(){
+   prepared=null;policy.disabled=go.disabled=true;result.textContent='';logs.replaceChildren();info.textContent='正在核对资料…';
+   try{
+    prepared=await plan(chosen,ctx,policy.value,t=>info.textContent=t);
+    const a=prepared;
+    info.textContent='将写入 '+a.out.length+' 项 · '+size(a.out.reduce((n,f)=>n+f.size,0))+'（压缩前）';
+    const line=t=>{const p=el('div',t);logs.append(p)};
+    line('新增文件 '+a.added+'　更新设置 '+a.changed+'　内容相同 '+a.dup);
+    if(ctx.base)line('新增人设 '+a.newPeople+'　脚本 '+a.newScripts+'　正则 '+a.newRegex+'　配置组 '+a.fields);
+    line('冲突 '+a.conflicts+'　不兼容或保护项 '+a.skips+'　来源扫描已略过 '+omitted.length+' 条路径');
+    for(const t of a.notes)line(t);
+    if(a.notes.length>=160)line('仅展示前 160 条记录');
+    if(ctx.tt)line('导出后在 TauriTavern 的数据迁移面板选择此 ZIP。')
+    else line('将 ZIP 解压到酒馆外，使用月台恢复工具读取 luna.json。')
+   }catch(e){info.textContent=e.message}
+   finally{policy.disabled=false;go.disabled=!prepared}
+  }
+  policy.onchange=refreshPlan;refreshPlan();
+  go.onclick=async()=>{
+   if(!prepared)return;
+   writing=close.disabled=go.disabled=policy.disabled=true;
+   try{
+    await writeZip(prepared.out,t=>result.textContent=t,ctx.tt);
+    result.textContent='已生成新包，请确认文件已保存。请保留两份原始备份。';close.textContent='完成'
+   }catch(e){result.textContent=e.name==='AbortError'?'已取消保存。':e.message}
+   finally{writing=close.disabled=go.disabled=policy.disabled=false}
+  }
+ })
+}
+const by=id=>document.getElementById(id);
+let source=[],folder=false,target=null;
+function update(){
+ const tt=by('dest').value==='tt',merge=by('merge').checked;
+ by('to').hidden=!merge;by('clear').hidden=!target;
+ by('fromName').textContent=source.length?(folder?source.length+' 个文件':source[0].name):'';
+ by('toName').textContent=target?.name||'';
+ by('targetTip').textContent=tt?'请从 iPhone 的 TauriTavern「扩展 → 数据迁移」导出当前数据。':'请选择目标 SillyTavern 的月台日常备份，需含整份设置。';
+ by('hint').textContent=merge?'同名默认保留目标。下一步可挑选角色、聊天、人设和脚本。':'适用于空酒馆。目标已有资料时，建议先开启合并。';
+ by('begin').disabled=!source.length||merge&&!target;
+ by('state').textContent=''
+}
+by('merge').onchange=update;by('dest').onchange=()=>{target=null;update()};
+by('clear').onclick=()=>{target=null;update()};
+for(const [button,input] of [['zip','z'],['folder','f'],['target','t']]){
+ by(button).onclick=()=>by(input).click();
+ by(input).onchange=e=>{
+  if(!e.target.files.length)return;
+  if(input==='t')target=e.target.files[0];else{source=Array.from(e.target.files);folder=input==='f'}
+  e.target.value='';update()
+ }
+}
+for(const id of ['from','to']){
+ const zone=by(id);zone.ondragover=e=>{e.preventDefault();zone.classList.add('over')};zone.ondragleave=()=>zone.classList.remove('over');
+ zone.ondrop=e=>{e.preventDefault();zone.classList.remove('over');const a=e.dataTransfer.files;
+  if(a.length!==1||!a[0].name.toLowerCase().endsWith('.zip')){by('state').textContent='每个区域请拖入一个 ZIP。';return}
+  if(id==='to')target=a[0];else{source=[a[0]];folder=false}update()
+ }
+}
+by('begin').onclick=async()=>{
+ const tt=by('dest').value==='tt',ref=by('merge').checked?target:null,arr=source,dir=folder;
+ if(ref&&!dir&&arr[0].name===ref.name&&arr[0].size===ref.size&&arr[0].lastModified===ref.lastModified){by('state').textContent='来源和目标看起来是同一份文件，请核对。';return}
+ const ctx={tt,name:ref?.name||'',base:null};
+ openPack(async()=>{
+  if(ref)ctx.base=await destination(ref,tt);
+  return catalogue(dir?arr.map(f=>({name:f.webkitRelativePath,size:f.size,load:async()=>{if(f.size>536870912)throw Error('单文件超过 512 MB');return new Uint8Array(await f.arrayBuffer())}})):await unzip(arr[0]))
+ },ctx)
+};update();
+</script></body></html>
